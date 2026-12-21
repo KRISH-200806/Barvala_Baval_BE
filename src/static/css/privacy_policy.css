@@ -1,0 +1,235 @@
+:root {
+    --paper: #ffffff;
+    --paper-raised: #fafafa;
+    --ink: #000000;
+    --ink-soft: #333333;
+    --ink-faint: #767676;
+    --line: #e2e2e2;
+    --accent: #7a2e3b;
+    --accent-soft: #f6e9ea;
+    --accent-ink: #ffffff;
+    --serif: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'Roboto Mono', Menlo, Consolas, monospace;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+}
+
+.shell {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 56px 28px 100px;
+}
+
+header.masthead {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 36px;
+}
+
+.mark {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--accent-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--serif);
+    font-size: 19px;
+    flex-shrink: 0;
+}
+
+.masthead .org {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin: 0 0 3px;
+}
+
+.masthead h1 {
+    font-family: var(--serif);
+    font-size: 30px;
+    line-height: 1.15;
+    margin: 0;
+    text-wrap: balance;
+}
+
+.meta-row {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding: 14px 0 32px;
+    margin-bottom: 32px;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-faint);
+}
+
+.meta-row b {
+    color: var(--ink-soft);
+    font-weight: 600;
+}
+
+.tldr {
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    border-radius: 4px;
+    padding: 20px 24px;
+    margin-bottom: 44px;
+    box-shadow: var(--shadow);
+}
+
+.tldr p.label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 10px;
+}
+
+.tldr ul {
+    margin: 0;
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.tldr li {
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: var(--ink);
+}
+
+section.clause {
+    margin-bottom: 38px;
+    scroll-margin-top: 20px;
+}
+
+section.clause .head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+section.clause .sigil {
+    font-family: var(--serif);
+    font-size: 15px;
+    color: var(--accent);
+    flex-shrink: 0;
+}
+
+section.clause h2 {
+    font-family: var(--serif);
+    font-size: 20px;
+    margin: 0;
+    text-wrap: balance;
+}
+
+section.clause p,
+section.clause li {
+    max-width: 62ch;
+    font-size: 15px;
+    line-height: 1.68;
+    color: var(--ink-soft);
+}
+
+section.clause p {
+    margin: 0 0 12px;
+}
+
+section.clause ul {
+    margin: 0 0 12px;
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+section.clause strong {
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.data-table {
+    width: 100%;
+    max-width: 62ch;
+    border-collapse: collapse;
+    margin: 4px 0 16px;
+    font-size: 13.5px;
+}
+
+.data-table th,
+.data-table td {
+    text-align: left;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--line);
+}
+
+.data-table th {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    font-weight: 500;
+}
+
+.data-table td {
+    color: var(--ink-soft);
+}
+
+footer.contact {
+    margin-top: 56px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+}
+
+footer.contact h2 {
+    font-family: var(--serif);
+    font-size: 18px;
+    margin: 0 0 10px;
+}
+
+footer.contact p {
+    font-size: 14px;
+    color: var(--ink-soft);
+    line-height: 1.6;
+    margin: 0 0 4px;
+}
+
+footer.contact a {
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px solid currentColor;
+}
+
+@media (max-width: 560px) {
+    .shell {
+        padding: 40px 18px 80px;
+    }
+
+    .masthead h1 {
+        font-size: 25px;
+    }
+}

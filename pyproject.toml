@@ -1,0 +1,13 @@
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "main.settings"
+python_files = ["test_*.py"]
+testpaths = ["tests"]
+pythonpath = ["src/sabhaya_parivar", "."]
+
+[tool.black]
+line-length = 100
+
+[tool.isort]
+profile = "black"
+line_length = 100
+known_first_party = ["main", "apps"]
