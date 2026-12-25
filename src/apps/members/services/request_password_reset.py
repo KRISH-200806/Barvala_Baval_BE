@@ -34,7 +34,7 @@ def request_password_reset(*, email: str) -> None:
         f"Please use this code to reset your password.\n"
         f"Do not share this OTP with anyone.\n\n"
         f"Best regards,\n"
-        f"Sabhaya Parivar",
+        f"Barvala Baval Parivar",
         settings.DEFAULT_FROM_EMAIL,
         [email],
         fail_silently=False,

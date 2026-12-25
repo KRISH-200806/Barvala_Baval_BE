@@ -6,13 +6,13 @@ from rest_framework.views import APIView
 from apps.business.services.create_business import create_business
 from apps.members.authentication import MemberJWTAuthentication
 from main.responses import api_response
-from main.serializers import BaseSerializer
+from main.serializers import BaseSerializer, ObjectIdField
 from main.translations import get_translations
 
 
 class CreateBusinessRequestSerializer(BaseSerializer):
-    category = serializers.IntegerField()
-    sub_category = serializers.IntegerField()
+    category = ObjectIdField()
+    sub_category = ObjectIdField()
     name = serializers.CharField(max_length=250)
     address = serializers.CharField()
     whatsapp = serializers.CharField(max_length=15)
@@ -21,7 +21,7 @@ class CreateBusinessRequestSerializer(BaseSerializer):
 
 
 class CreateBusinessResponseSerializer(BaseSerializer):
-    id = serializers.IntegerField()
+    id = ObjectIdField()
 
 
 class CreateBusinessView(APIView):

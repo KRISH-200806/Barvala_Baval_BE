@@ -6,7 +6,7 @@ from rest_framework.views import APIView
 
 from apps.users.exceptions import UserAlreadyExistsError
 from apps.users.services.create_user import create_user
-from main.serializers import BaseSerializer
+from main.serializers import BaseSerializer, ObjectIdField
 
 
 class CreateUserRequestSerializer(BaseSerializer):
@@ -17,7 +17,7 @@ class CreateUserRequestSerializer(BaseSerializer):
 
 
 class CreateUserResponseSerializer(BaseSerializer):
-    id = serializers.IntegerField()
+    id = ObjectIdField()
     username = serializers.CharField()
     email = serializers.EmailField()
     phone_number = serializers.CharField()

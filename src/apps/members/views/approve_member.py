@@ -7,12 +7,12 @@ from apps.members.exceptions import MemberNotFoundError
 from apps.members.permissions import IsAdminMember
 from apps.members.services.approve_member import approve_member
 from main.responses import api_response
-from main.serializers import BaseSerializer
+from main.serializers import BaseSerializer, ObjectIdField
 from main.translations import get_translations
 
 
 class ApproveMemberRequestSerializer(BaseSerializer):
-    user_id = serializers.IntegerField()
+    user_id = ObjectIdField()
     is_approved = serializers.BooleanField(default=True)
 
 

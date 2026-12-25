@@ -1,3 +1,4 @@
+from bson import ObjectId
 from rest_framework.views import APIView
 
 from apps.business.models import MainCategory
@@ -11,14 +12,14 @@ class ListSubCategoriesView(APIView):
         translations = get_translations(request)
         lang = getattr(request, "language", "en")
 
-        main_category = MainCategory.objects.filter(id=id).first()
+        main_category = MainCategory.objects.filter(id=id).first() if ObjectId.is_valid(str(id)) else None
         if not main_category:
             return api_response(
                 ok=False, message=translations.get("main_category_not_found", "Main category not found"), http_code=400
             )
 
         def build():
-            data = [{"id": s.id, "name": s.name} for s in main_category.subcategories.all()]
+            data = [{"id": str(s.id), "name": s.name} for s in main_category.subcategories.all()]
             return {
                 "status": True,
                 "message": translations.get("subcategories_fetched", "Subcategories fetched successfully"),

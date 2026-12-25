@@ -1,12 +1,47 @@
+from bson import ObjectId
 from django.db.models import Q
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework.views import APIView
 
+from apps.business.models import Business
 from apps.members.authentication import MemberJWTAuthentication
 from apps.members.models import BlockedMember, MemberEnglish, MemberGujarati
 from main.pagination import DefaultPagination
 from main.translations import get_translations
 from main.utils import get_full_media_url, get_thumbnail_url
+
+
+def _filter_by_business(members, *, model, category: str, sub_category: str, business: str):
+    """Filter member queryset to owners of approved active businesses matching category/sub_category."""
+    if sub_category:
+        if not ObjectId.is_valid(sub_category):
+            return members.none()
+        biz_filter = Q(business_sub_category_id=sub_category)
+    elif category:
+        if not ObjectId.is_valid(category):
+            return members.none()
+        biz_filter = Q(business_type_id=category)
+    elif business:
+        if not ObjectId.is_valid(business):
+            return members.none()
+        biz_filter = Q(business_sub_category_id=business) | Q(business_type_id=business)
+    else:
+        return members
+
+    owner_field = "member_guj_id" if model == MemberGujarati else "member_id"
+    matching_member_ids = list(
+        set(
+            Business.objects.filter(
+                biz_filter,
+                is_deleted=False,
+                status=True,
+                approval_status=Business.ApprovalStatus.APPROVED,
+            ).values_list(owner_field, flat=True)
+        )
+    )
+    if not matching_member_ids:
+        return members.none()
+    return members.filter(id__in=matching_member_ids)
 
 
 class ListMembersView(APIView):
@@ -15,12 +50,15 @@ class ListMembersView(APIView):
 
     @extend_schema(
         parameters=[
-            OpenApiParameter("village_id", int, OpenApiParameter.QUERY, required=False, description="Village/Area ID"),
-            OpenApiParameter("district_id", int, OpenApiParameter.QUERY, required=False, description="District ID"),
-            OpenApiParameter("sub_district_id", int, OpenApiParameter.QUERY, required=False, description="Sub-District ID"),
+            OpenApiParameter("village_id", str, OpenApiParameter.QUERY, required=False, description="Village/Area ID"),
+            OpenApiParameter("district_id", str, OpenApiParameter.QUERY, required=False, description="District ID"),
+            OpenApiParameter("sub_district_id", str, OpenApiParameter.QUERY, required=False, description="Sub-District ID"),
             OpenApiParameter("search", str, OpenApiParameter.QUERY, required=False, description="Search keyword"),
             OpenApiParameter("village", str, OpenApiParameter.QUERY, required=False, description="Village name or ID"),
             OpenApiParameter("name", str, OpenApiParameter.QUERY, required=False, description="Member name"),
+            OpenApiParameter("category", str, OpenApiParameter.QUERY, required=False, description="Business category ID"),
+            OpenApiParameter("sub_category", str, OpenApiParameter.QUERY, required=False, description="Business sub-category ID"),
+            OpenApiParameter("business", str, OpenApiParameter.QUERY, required=False, description="Business sub-category or category ID"),
         ]
     )
     def get(self, request):
@@ -31,6 +69,9 @@ class ListMembersView(APIView):
         sub_district_param = request.GET.get("sub_district_id") or request.GET.get("sub_district")
         search = request.GET.get("search")
         name = request.GET.get("name")
+        category = (request.GET.get("category") or "").strip()
+        sub_category = (request.GET.get("sub_category") or "").strip()
+        business = (request.GET.get("business") or "").strip()
 
         model = MemberGujarati if language == "gu" else MemberEnglish
         blocked_ids = BlockedMember.objects.filter(blocker=request.user).values_list("blocked_id", flat=True)
@@ -54,19 +95,19 @@ class ListMembersView(APIView):
             )
 
         if village_param:
-            if str(village_param).isdigit():
+            if ObjectId.is_valid(str(village_param)):
                 members = members.filter(area__id=village_param)
             else:
                 members = members.filter(area__name__icontains=village_param)
 
         if district_param:
-            if str(district_param).isdigit():
+            if ObjectId.is_valid(str(district_param)):
                 members = members.filter(district__id=district_param)
             else:
                 members = members.filter(district__name__icontains=district_param)
 
         if sub_district_param:
-            if str(sub_district_param).isdigit():
+            if ObjectId.is_valid(str(sub_district_param)):
                 members = members.filter(sub_district__id=sub_district_param)
             else:
                 members = members.filter(sub_district__name__icontains=sub_district_param)
@@ -86,6 +127,14 @@ class ListMembersView(APIView):
 
         if name:
             members = members.filter(name__icontains=name)
+
+        members = _filter_by_business(
+            members,
+            model=model,
+            category=category,
+            sub_category=sub_category,
+            business=business,
+        )
 
         members = members.order_by("-id")
 

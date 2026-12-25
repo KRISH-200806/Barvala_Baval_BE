@@ -7,12 +7,12 @@ from apps.members.permissions import IsAdminMember
 from apps.results.exceptions import ResultNotFoundError
 from apps.results.services.delete_user_result import delete_user_result
 from main.responses import api_response
-from main.serializers import BaseSerializer
+from main.serializers import BaseSerializer, ObjectIdField
 from main.translations import get_translations
 
 
 class DeleteUserResultRequestSerializer(BaseSerializer):
-    result_id = serializers.IntegerField()
+    result_id = ObjectIdField()
 
 
 class DeleteUserResultView(APIView):

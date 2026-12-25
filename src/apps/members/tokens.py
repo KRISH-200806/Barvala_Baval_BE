@@ -12,7 +12,7 @@ def generate_member_jwt(member) -> str:
     return str(refresh_token)
 
 
-def decode_member_token_status(authorization_header: str) -> tuple[int | None, str | None]:
+def decode_member_token_status(authorization_header: str) -> tuple[str | None, str | None]:
     """Return (member_id, error_code) where error_code is None, 'token_expired', or 'token_invalid'."""
     if not authorization_header:
         return None, "token_invalid"
@@ -30,6 +30,6 @@ def decode_member_token_status(authorization_header: str) -> tuple[int | None, s
         return None, "token_invalid"
 
 
-def decode_member_token(authorization_header: str) -> int | None:
+def decode_member_token(authorization_header: str) -> str | None:
     member_id, _ = decode_member_token_status(authorization_header)
     return member_id

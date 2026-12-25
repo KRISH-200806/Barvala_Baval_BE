@@ -11,12 +11,12 @@ from apps.members.exceptions import (
 )
 from apps.members.services.block_member import block_member, unblock_member
 from main.responses import api_response
-from main.serializers import BaseSerializer
+from main.serializers import BaseSerializer, ObjectIdField
 from main.translations import get_translations
 
 
 class BlockMemberRequestSerializer(BaseSerializer):
-    blocked_id = serializers.IntegerField()
+    blocked_id = ObjectIdField()
     action = serializers.ChoiceField(choices=["block", "unblock"])
 
 

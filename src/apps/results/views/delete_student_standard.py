@@ -7,12 +7,12 @@ from apps.members.permissions import IsAdminMember
 from apps.results.exceptions import StandardNotFoundError
 from apps.results.services.delete_student_standard import delete_student_standard
 from main.responses import api_response
-from main.serializers import BaseSerializer
+from main.serializers import BaseSerializer, ObjectIdField
 from main.translations import get_translations
 
 
 class DeleteStudentStandardRequestSerializer(BaseSerializer):
-    std_id = serializers.IntegerField()
+    std_id = ObjectIdField()
 
 
 class DeleteStudentStandardView(APIView):

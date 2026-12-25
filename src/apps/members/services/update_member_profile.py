@@ -1,4 +1,5 @@
 from apps.geography.models import Area, District, SubDistrict
+from apps.geography.utils import resolve_geography
 from apps.members.models import MemberGujarati
 
 
@@ -23,9 +24,9 @@ def update_member_profile(
 ) -> None:
     gu_member = MemberGujarati.objects.filter(member=member).first()
 
-    area = Area.objects.get(id=area_id) if area_id else None
-    sub_district = SubDistrict.objects.get(id=sub_district_id) if sub_district_id else None
-    district = District.objects.get(id=district_id) if district_id else None
+    area = resolve_geography(Area, area_id) if area_id else None
+    sub_district = resolve_geography(SubDistrict, sub_district_id) if sub_district_id else None
+    district = resolve_geography(District, district_id) if district_id else None
 
     if gu_member:
         if guj_name:

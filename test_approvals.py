@@ -14,14 +14,13 @@ def run_test():
     print("=== Testing ListPendingApprovalsView Village Filtering ===")
 
     # 1. Get two different areas (villages)
-    try:
-        area_a = Area.objects.get(id=1)
-        area_b = Area.objects.get(id=2)
-        print(f"Area A: {area_a.name} (ID: {area_a.id})")
-        print(f"Area B: {area_b.name} (ID: {area_b.id})")
-    except Area.DoesNotExist:
+    areas = list(Area.objects.select_related("sub_district", "sub_district__district").order_by("id")[:2])
+    if len(areas) < 2:
         print("Areas not found. Make sure geography data is seeded.")
         return
+    area_a, area_b = areas[0], areas[1]
+    print(f"Area A: {area_a.name} (ID: {area_a.id})")
+    print(f"Area B: {area_b.name} (ID: {area_b.id})")
 
     # 2. Get or Create Admin in Area A
     admin_email = "test_admin_area_a@example.com"
@@ -31,8 +30,8 @@ def run_test():
         defaults={
             "name": "Admin Area A",
             "father_name": "Father",
-            "district_id": 1,
-            "sub_district_id": 1,
+            "district_id": area_a.sub_district.district_id,
+            "sub_district_id": area_a.sub_district_id,
             "area_id": area_a.id,
             "mobile_number": admin_mobile,
             "password": "hashed_password",
@@ -58,8 +57,8 @@ def run_test():
         defaults={
             "name": "User Area A",
             "father_name": "Father",
-            "district_id": 1,
-            "sub_district_id": 1,
+            "district_id": area_a.sub_district.district_id,
+            "sub_district_id": area_a.sub_district_id,
             "area_id": area_a.id,
             "mobile_number": user_a_mobile,
             "password": "hashed_password",
@@ -72,8 +71,8 @@ def run_test():
             member=user_a,
             name="કૃણાલ એ",
             father_name="મનસુખભાઈ",
-            district_id=1,
-            sub_district_id=1,
+            district_id=area_a.sub_district.district_id,
+            sub_district_id=area_a.sub_district_id,
             area_id=area_a.id,
             mobile_number=user_a_mobile,
             email=user_a_email,
@@ -95,8 +94,8 @@ def run_test():
         defaults={
             "name": "User Area B",
             "father_name": "Father",
-            "district_id": 1,
-            "sub_district_id": 1,
+            "district_id": area_b.sub_district.district_id,
+            "sub_district_id": area_b.sub_district_id,
             "area_id": area_b.id,
             "mobile_number": user_b_mobile,
             "password": "hashed_password",
@@ -109,8 +108,8 @@ def run_test():
             member=user_b,
             name="કૃણાલ બી",
             father_name="મનસુખભાઈ",
-            district_id=1,
-            sub_district_id=1,
+            district_id=area_b.sub_district.district_id,
+            sub_district_id=area_b.sub_district_id,
             area_id=area_b.id,
             mobile_number=user_b_mobile,
             email=user_b_email,

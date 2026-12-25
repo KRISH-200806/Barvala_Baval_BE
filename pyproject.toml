@@ -2,7 +2,7 @@
 DJANGO_SETTINGS_MODULE = "main.settings"
 python_files = ["test_*.py"]
 testpaths = ["tests"]
-pythonpath = ["src/sabhaya_parivar", "."]
+pythonpath = ["src", "."]
 
 [tool.black]
 line-length = 100

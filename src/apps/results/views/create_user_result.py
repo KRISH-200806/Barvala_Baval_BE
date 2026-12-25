@@ -7,14 +7,14 @@ from apps.members.authentication import MemberJWTAuthentication
 from apps.results.exceptions import InvalidResultYearError, StandardNotFoundError
 from apps.results.services.create_user_result import create_user_result
 from main.responses import api_response
-from main.serializers import BaseSerializer
+from main.serializers import BaseSerializer, ObjectIdField
 from main.translations import get_translations
 
 
 class CreateUserResultRequestSerializer(BaseSerializer):
-    snehmilan_year_id = serializers.IntegerField()
+    snehmilan_year_id = ObjectIdField()
     name = serializers.CharField(max_length=550, required=False, allow_blank=True)
-    std = serializers.IntegerField(required=False)
+    std = ObjectIdField(required=False)
     file = serializers.FileField()
 
 

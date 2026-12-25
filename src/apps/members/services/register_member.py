@@ -3,6 +3,7 @@ import logging
 from django.contrib.auth.hashers import make_password
 
 from apps.geography.models import Area, District, SubDistrict
+from apps.geography.utils import resolve_geography
 from apps.members.exceptions import MemberAlreadyExistsError, MobileNumberAlreadyRegisteredError
 from apps.members.models import MemberEnglish, MemberGujarati
 from apps.members.services.strip_default_surname import strip_default_surname
@@ -17,9 +18,9 @@ def register_member(
     guj_name: str,
     father_name: str | None = None,
     guj_father_name: str | None = None,
-    district_id: int,
-    sub_district_id: int,
-    area_id: int,
+    district_id: str,
+    sub_district_id: str,
+    area_id: str,
     mobile_number: str = "",
     email: str,
     password: str,
@@ -62,9 +63,15 @@ def register_member(
     ):
         raise MobileNumberAlreadyRegisteredError("Mobile number already registered")
 
-    district = District.objects.get(pk=district_id)
-    sub_district = SubDistrict.objects.get(pk=sub_district_id, district=district)
-    area = Area.objects.get(pk=area_id, sub_district=sub_district)
+    district = resolve_geography(District, district_id)
+    if not district:
+        raise District.DoesNotExist("District matching query does not exist.")
+    sub_district = resolve_geography(SubDistrict, sub_district_id, district=district)
+    if not sub_district:
+        raise SubDistrict.DoesNotExist("SubDistrict matching query does not exist.")
+    area = resolve_geography(Area, area_id, sub_district=sub_district)
+    if not area:
+        raise Area.DoesNotExist("Area matching query does not exist.")
 
     en_member = MemberEnglish.objects.create(
         name=name,

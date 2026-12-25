@@ -7,12 +7,12 @@ from apps.business.services.approve_decline_business import approve_decline_busi
 from apps.members.authentication import MemberJWTAuthentication
 from apps.members.permissions import IsAdminMember
 from main.responses import api_response
-from main.serializers import BaseSerializer
+from main.serializers import BaseSerializer, ObjectIdField
 from main.translations import get_translations
 
 
 class ApproveDeclineBusinessRequestSerializer(BaseSerializer):
-    business_id = serializers.IntegerField()
+    business_id = ObjectIdField()
     approve = serializers.BooleanField()
     note = serializers.CharField(required=False, allow_blank=True, default="")
 

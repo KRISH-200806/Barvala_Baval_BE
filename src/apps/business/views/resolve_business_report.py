@@ -10,12 +10,12 @@ from apps.business.services.resolve_business_report import resolve_business_repo
 from apps.members.authentication import MemberJWTAuthentication
 from apps.members.permissions import IsAdminMember
 from main.responses import api_response
-from main.serializers import BaseSerializer
+from main.serializers import BaseSerializer, ObjectIdField
 from main.translations import get_translations
 
 
 class ResolveBusinessReportRequestSerializer(BaseSerializer):
-    report_id = serializers.IntegerField()
+    report_id = ObjectIdField()
     approve = serializers.BooleanField()
     rejection_reason = serializers.CharField(required=False, allow_blank=True, default="")
 

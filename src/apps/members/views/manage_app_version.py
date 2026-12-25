@@ -101,9 +101,7 @@ class ManageAdminAppVersionView(APIView):
             is_mandatory_val = obj.is_mandatory
             updated_at_val = obj.updated_at
         except Exception:
-            obj = BetaVersion.objects.filter(id=1 if platform == "android" else 2).first()
-            if not obj:
-                obj = BetaVersion.objects.first()
+            obj = BetaVersion.objects.first()
             if obj:
                 obj.version_number = version_number
                 obj.save()

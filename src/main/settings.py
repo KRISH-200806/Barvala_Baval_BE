@@ -1,10 +1,11 @@
 """
-Django settings for Sabhaya-Parivar-Backend (main project config).
+Django settings for Barvala-Baval-Parivar-Backend (main project config).
 """
 
 import importlib.util
 from pathlib import Path
 
+from corsheaders.defaults import default_headers
 import environ
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -27,15 +28,17 @@ SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 # Application definition
 
 DJANGO_APPS = [
-    "django.contrib.admin",
-    "django.contrib.auth",
-    "django.contrib.contenttypes",
+    "main.apps.MongoAdminConfig",
+    "main.apps.MongoAuthConfig",
+    "main.apps.MongoContentTypesConfig",
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
 ]
 
 THIRD_PARTY_APPS = [
+    "django_mongodb_backend",
+    "corsheaders",
     "rest_framework",
     "rest_framework_simplejwt",
     "drf_spectacular",
@@ -55,6 +58,7 @@ INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "corsheaders.middleware.CorsMiddleware",
     "django.middleware.gzip.GZipMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -99,27 +103,34 @@ TESTING = "test" in sys.argv or "pytest" in sys.modules
 if TESTING:
     DATABASES = {
         "default": {
-            "ENGINE": "django.db.backends.sqlite3",
-            "NAME": BASE_DIR / "db.sqlite3",
+            "ENGINE": "django_mongodb_backend",
+            "HOST": env("MONGODB_URI", default="mongodb://localhost:27017"),
+            "NAME": env("MONGODB_TEST_DB", default="barvala_baval_parivar_test"),
+            "TEST": {
+                "NAME": env("MONGODB_TEST_DB", default="barvala_baval_parivar_test"),
+            },
         }
     }
 else:
     DATABASES = {
         "default": {
-            "ENGINE": "django.db.backends.postgresql",
-            "NAME": env("POSTGRES_DB", default=""),
-            "USER": env("POSTGRES_USER", default=""),
-            "PASSWORD": env("POSTGRES_PASSWORD", default=""),
-            "HOST": env("POSTGRES_HOST", default=""),
-            "PORT": env("POSTGRES_PORT", default="5432"),
-            "CONN_MAX_AGE": env.int("CONN_MAX_AGE", default=60),
+            "ENGINE": "django_mongodb_backend",
+            "HOST": env("MONGODB_URI", default="mongodb://localhost:27017"),
+            "NAME": env("MONGODB_DB", default="barvala_baval_parivar"),
         }
     }
+
+MIGRATION_MODULES = {
+    "admin": "mongo_migrations.admin",
+    "auth": "mongo_migrations.auth",
+    "contenttypes": "mongo_migrations.contenttypes",
+}
 
 
 # Cache
 
-if TESTING:
+REDIS_URL = env("REDIS_URL", default="")
+if TESTING or (DEBUG and not REDIS_URL):
     CACHES = {
         "default": {
             "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
@@ -129,7 +140,7 @@ else:
     CACHES = {
         "default": {
             "BACKEND": "django.core.cache.backends.redis.RedisCache",
-            "LOCATION": env("REDIS_URL", default="redis://localhost:6379/1"),
+            "LOCATION": REDIS_URL or "redis://localhost:6379/1",
         }
     }
 
@@ -173,7 +184,7 @@ MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 BASE_URL = env("BASE_URL", default="")
 
-DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+DEFAULT_AUTO_FIELD = "django_mongodb_backend.fields.ObjectIdAutoField"
 
 AUTH_USER_MODEL = "users.User"
 
@@ -184,6 +195,10 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "main.pagination.DefaultPagination",
     "PAGE_SIZE": 20,
     "EXCEPTION_HANDLER": "main.exceptions.custom_exception_handler",
+    "DEFAULT_RENDERER_CLASSES": [
+        "main.renderers.MongoJSONRenderer",
+        "rest_framework.renderers.BrowsableAPIRenderer",
+    ],
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.SessionAuthentication",
         "rest_framework.authentication.TokenAuthentication",
@@ -197,7 +212,7 @@ REST_FRAMEWORK = {
 }
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "Sabhaya-Parivar-Backend API",
+    "TITLE": "Barvala-Baval-Parivar-Backend API",
     "DESCRIPTION": "Community platform backend — members, business directory, events, galleries, results.",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
@@ -252,3 +267,16 @@ ONESIGNAL_API_KEY = env("ONESIGNAL_API_KEY", default="")
 
 GOOGLE_DRIVE_CREDENTIALS_FILE = env("GOOGLE_DRIVE_CREDENTIALS_FILE", default="")
 GOOGLE_DRIVE_TOKEN_FILE = env("GOOGLE_DRIVE_TOKEN_FILE", default="")
+
+
+# CORS (Flutter Web / browser clients)
+
+CORS_ALLOWED_ORIGINS = env.list("CORS_ALLOWED_ORIGINS", default=[])
+CORS_ALLOW_ALL_ORIGINS = env.bool("CORS_ALLOW_ALL_ORIGINS", default=not bool(CORS_ALLOWED_ORIGINS))
+CORS_ALLOW_HEADERS = [
+    *default_headers,
+    "accept-language",
+    "versioncode",
+    "devicetype",
+    "idempotency-key",
+]

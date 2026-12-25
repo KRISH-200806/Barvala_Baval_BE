@@ -12,11 +12,12 @@ options.
 
 - default: `"*"`
 
-## DATABASE_URL
+## `MONGODB_URI` / `MONGODB_DB`
 
-The database connection string from the default database.
+The MongoDB connection string and database name for the default database.
 
-- default: `"postgres://dev:dev_password@localhost:5432/dev"`
+- `MONGODB_URI` default: `"mongodb://localhost:27017"`
+- `MONGODB_DB` default: `"barvala_baval_parivar"`
 
 ## `DEBUG`
 

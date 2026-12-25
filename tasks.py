@@ -1,6 +1,6 @@
 from invoke import task
 
-SRC = "src/sabhaya_parivar"
+SRC = "src"
 
 
 @task

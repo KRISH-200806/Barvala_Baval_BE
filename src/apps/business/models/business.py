@@ -28,6 +28,14 @@ class Business(models.Model):
     class Meta:
         indexes = [
             models.Index(fields=["is_deleted", "approval_status"], name="business_del_status_idx"),
+            models.Index(
+                fields=["is_deleted", "status", "approval_status", "business_sub_category"],
+                name="biz_active_subcat_idx",
+            ),
+            models.Index(
+                fields=["is_deleted", "status", "approval_status", "business_type"],
+                name="biz_active_cat_idx",
+            ),
             models.Index(fields=["business_name"], name="business_name_idx"),
         ]
 

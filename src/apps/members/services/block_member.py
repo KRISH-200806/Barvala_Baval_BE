@@ -2,8 +2,8 @@ from apps.members.exceptions import CannotBlockAdminError, CannotBlockAsAdminErr
 from apps.members.models import BlockedMember, MemberEnglish
 
 
-def block_member(*, blocker: MemberEnglish, blocked_id: int):
-    if blocker.id == blocked_id:
+def block_member(*, blocker: MemberEnglish, blocked_id: str | int):
+    if str(blocker.id) == str(blocked_id):
         raise CannotBlockSelfError("You cannot block yourself.")
 
     if blocker.is_admin:
@@ -21,8 +21,8 @@ def block_member(*, blocker: MemberEnglish, blocked_id: int):
 
 
 
-def unblock_member(*, blocker: MemberEnglish, blocked_id: int):
-    if blocker.id == blocked_id:
+def unblock_member(*, blocker: MemberEnglish, blocked_id: str | int):
+    if str(blocker.id) == str(blocked_id):
         raise CannotBlockSelfError("You cannot unblock yourself.")
 
     if blocker.is_admin:

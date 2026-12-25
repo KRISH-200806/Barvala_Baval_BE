@@ -7,7 +7,7 @@ from apps.geography.models import Area, District, SubDistrict
 from apps.members.exceptions import MemberAlreadyExistsError, MobileNumberAlreadyRegisteredError
 from apps.members.services.register_member import register_member
 from main.responses import api_response
-from main.serializers import BaseSerializer
+from main.serializers import BaseSerializer, ObjectIdField, ObjectIdOrIntField
 from main.translations import get_translations
 
 
@@ -16,9 +16,9 @@ class RegisterMemberRequestSerializer(BaseSerializer):
     guj_name = serializers.CharField(max_length=255)
     father_name = serializers.CharField(max_length=255, required=False, allow_blank=True, allow_null=True)
     guj_father_name = serializers.CharField(max_length=255, required=False, allow_blank=True, allow_null=True)
-    district = serializers.IntegerField()
-    sub_district = serializers.IntegerField()
-    village = serializers.IntegerField()
+    district = ObjectIdOrIntField()
+    sub_district = ObjectIdOrIntField()
+    village = ObjectIdOrIntField()
     mobile = serializers.CharField(max_length=15, required=False, allow_blank=True, allow_null=True, default="")
     email = serializers.EmailField()
     password = serializers.CharField(write_only=True, min_length=6)
@@ -28,7 +28,7 @@ class RegisterMemberRequestSerializer(BaseSerializer):
 
 
 class RegisterMemberResponseSerializer(BaseSerializer):
-    id = serializers.IntegerField()
+    id = ObjectIdField()
 
 
 class RegisterMemberView(APIView):

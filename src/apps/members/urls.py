@@ -49,5 +49,5 @@ urlpatterns = [
     path("profile/update/", UpdateMyProfileView.as_view(), name="update-profile"),
     path("block/", BlockMemberView.as_view(), name="block-member"),
     path("", ListMembersView.as_view(), name="list-members"),
-    path("<int:id>/", GetMemberByIdView.as_view(), name="member-by-id"),
+    path("<str:id>/", GetMemberByIdView.as_view(), name="member-by-id"),
 ]

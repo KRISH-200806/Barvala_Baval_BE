@@ -16,7 +16,7 @@ class ListDistrictsView(APIView):
 
         if not search:
             def build():
-                data = [{"id": d.pk, "district_name": d.name} for d in District.objects.all()]
+                data = [{"id": str(d.pk), "district_name": d.name} for d in District.objects.all()]
                 if not data:
                     return {"status": False, "message": translations.get("no_data_found", "No data found"), "data": []}
                 return {"status": True, "message": translations.get("data_found_successfully", "Data Found Successfully"), "data": data}
@@ -27,7 +27,7 @@ class ListDistrictsView(APIView):
         if not districts.exists():
             return api_response(ok=False, message=translations.get("no_data_found", "No data found"), data=[])
 
-        data = [{"id": d.pk, "district_name": d.name} for d in districts]
+        data = [{"id": str(d.pk), "district_name": d.name} for d in districts]
         return api_response(
             ok=True, message=translations.get("data_found_successfully", "Data Found Successfully"), data=data
         )

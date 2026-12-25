@@ -6,12 +6,12 @@ from apps.business.exceptions import BusinessNotFoundError, CannotReportOwnBusin
 from apps.business.services.report_business import report_business
 from apps.members.authentication import MemberJWTAuthentication
 from main.responses import api_response
-from main.serializers import BaseSerializer
+from main.serializers import BaseSerializer, ObjectIdField
 from main.translations import get_translations
 
 
 class ReportBusinessRequestSerializer(BaseSerializer):
-    business_id = serializers.IntegerField()
+    business_id = ObjectIdField()
     reason = serializers.CharField()
 
 

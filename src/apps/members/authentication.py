@@ -1,3 +1,5 @@
+from bson import ObjectId
+from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework.authentication import BaseAuthentication
 from rest_framework.exceptions import AuthenticationFailed
 
@@ -24,9 +26,12 @@ class MemberJWTAuthentication(BaseAuthentication):
                 raise AuthenticationFailed({"status": False, "code": "token_expired", "message": "Session expired"})
             raise AuthenticationFailed({"status": False, "code": "token_invalid", "message": "Invalid JWT token"})
 
+        if not ObjectId.is_valid(str(member_id)):
+            raise AuthenticationFailed({"status": False, "code": "token_invalid", "message": "Invalid JWT token"})
+
         try:
             member = MemberEnglish.objects.select_related("area", "sub_district", "district").get(id=member_id)
-        except MemberEnglish.DoesNotExist:
+        except (MemberEnglish.DoesNotExist, DjangoValidationError):
             raise AuthenticationFailed({"status": False, "code": "member_deleted", "message": "Member does not exist"})
 
         if member.is_deleted:

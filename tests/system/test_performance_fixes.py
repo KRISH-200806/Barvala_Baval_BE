@@ -162,8 +162,8 @@ def test_idempotent_business_create_and_pending_register():
     client.credentials(HTTP_AUTHORIZATION=f"Bearer {generate_member_jwt(en)}")
     url = reverse("business:create")
     payload = {
-        "category": cat.id,
-        "sub_category": sub.id,
+        "category": str(cat.id),
+        "sub_category": str(sub.id),
         "name": "Idem Biz",
         "address": "Main St",
         "whatsapp": "9999999999",
@@ -181,9 +181,9 @@ def test_idempotent_business_create_and_pending_register():
     reg_payload = {
         "name": "Pending User",
         "guj_name": "પેન્ડિંગ",
-        "district": district.id,
-        "sub_district": sub_district.id,
-        "village": area.id,
+        "district": str(district.id),
+        "sub_district": str(sub_district.id),
+        "village": str(area.id),
         "mobile": "8888877777",
         "email": "pending@example.com",
         "password": "strongpassword123",

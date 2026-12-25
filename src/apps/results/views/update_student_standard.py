@@ -7,12 +7,12 @@ from apps.members.permissions import IsAdminMember
 from apps.results.exceptions import StandardNotFoundError
 from apps.results.services.update_student_standard import update_student_standard
 from main.responses import api_response
-from main.serializers import BaseSerializer
+from main.serializers import BaseSerializer, ObjectIdField
 from main.translations import get_translations
 
 
 class UpdateStudentStandardRequestSerializer(BaseSerializer):
-    std_id = serializers.IntegerField()
+    std_id = ObjectIdField()
     standard = serializers.CharField(max_length=255, required=False)
     is_active = serializers.BooleanField(required=False)
 

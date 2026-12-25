@@ -75,12 +75,7 @@ class GetAppVersionView(APIView):
                 version = BetaVersion.objects.first()
 
             if not version:
-                if platform == "android":
-                    version = BetaVersion.objects.filter(id=1).first()
-                elif platform == "ios":
-                    version = BetaVersion.objects.filter(id=2).first()
-                if not version:
-                    version = BetaVersion.objects.first()
+                version = BetaVersion.objects.first()
 
             if not version:
                 return {

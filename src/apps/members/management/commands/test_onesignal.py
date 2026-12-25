@@ -79,9 +79,9 @@ class Command(BaseCommand):
                 self.stdout.write(f"  • ID: {m.id:<5} | Name: {m.name:<20}{admin_tag:<8} | Email: {m.email:<25} | Player ID: {m.onesignal_player}")
             self.stdout.write("-" * 80)
             self.stdout.write("\nTo test, run:")
-            self.stdout.write(self.style.SUCCESS("  python src/sabhaya_parivar/manage.py test_onesignal --id <MEMBER_ID>"))
-            self.stdout.write(self.style.SUCCESS("  python src/sabhaya_parivar/manage.py test_onesignal --email <EMAIL>"))
-            self.stdout.write(self.style.SUCCESS("  python src/sabhaya_parivar/manage.py test_onesignal --player-id <SUBSCRIPTION_ID>\n"))
+            self.stdout.write(self.style.SUCCESS("  python src/manage.py test_onesignal --id <MEMBER_ID>"))
+            self.stdout.write(self.style.SUCCESS("  python src/manage.py test_onesignal --email <EMAIL>"))
+            self.stdout.write(self.style.SUCCESS("  python src/manage.py test_onesignal --player-id <SUBSCRIPTION_ID>\n"))
             return
 
         # 3. Perform Test Push

@@ -6,7 +6,7 @@ from apps.business.exceptions import BusinessNotFoundError, UnauthorizedBusiness
 from apps.business.services.update_business import update_business
 from apps.members.authentication import MemberJWTAuthentication
 from main.responses import api_response
-from main.serializers import BaseSerializer
+from main.serializers import BaseSerializer, ObjectIdField
 from main.translations import get_translations
 
 
@@ -15,8 +15,8 @@ class UpdateBusinessRequestSerializer(BaseSerializer):
     address = serializers.CharField(required=False)
     phone = serializers.CharField(max_length=15, required=False)
     whatsapp = serializers.CharField(max_length=15, required=False)
-    category = serializers.IntegerField(required=False)
-    sub_category = serializers.IntegerField(required=False)
+    category = ObjectIdField(required=False)
+    sub_category = ObjectIdField(required=False)
     banner = serializers.FileField(required=False)
 
 

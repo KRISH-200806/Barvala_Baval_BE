@@ -22,10 +22,10 @@ urlpatterns = [
         GetRecentPublicFolderEventView.as_view(),
         name="recent-public-folder-event",
     ),
-    path("public-folders/<int:id>/delete/", DeletePublicFolderView.as_view(), name="delete-public-folder"),
+    path("public-folders/<str:id>/delete/", DeletePublicFolderView.as_view(), name="delete-public-folder"),
     path("snehmilan/years/", ListSnehmilanYearsView.as_view(), name="list-snehmilan-years"),
     path("snehmilan/images/", ListSnehmilanImagesView.as_view(), name="list-snehmilan-images"),
     path("snehmilan/assets/create/", CreateSnehmilanAssetView.as_view(), name="create-snehmilan-asset"),
     path("snehmilan/recent-event/", GetRecentSnehmilanEventView.as_view(), name="recent-snehmilan-event"),
-    path("snehmilan/years/<int:id>/delete/", DeleteSnehmilanYearView.as_view(), name="delete-snehmilan-year"),
+    path("snehmilan/years/<str:id>/delete/", DeleteSnehmilanYearView.as_view(), name="delete-snehmilan-year"),
 ]

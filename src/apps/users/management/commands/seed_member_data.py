@@ -184,45 +184,32 @@ class Command(BaseCommand):
         for m_data in members_data:
             self.stdout.write(f"\nChecking/Creating member: {m_data['name_en']}...")
             
-            # 1. Look up by name first (safest and avoids primary key conflicts)
-            member_en = MemberEnglish.objects.filter(name=m_data['name_en']).first()
-            
+            # 1. Look up by name or email first (avoids hardcoded integer primary keys on MongoDB)
+            member_en = (
+                MemberEnglish.objects.filter(name=m_data["name_en"]).first()
+                or MemberEnglish.objects.filter(email=m_data["email"]).first()
+            )
+
             if member_en:
-                self.stdout.write(f"Found MemberEnglish by name: {member_en.name} (ID: {member_en.id})")
-                if member_en.id != m_data['id']:
-                    self.stdout.write(self.style.WARNING(f"Warning: Member exists with ID {member_en.id} instead of {m_data['id']}. Using existing ID."))
+                self.stdout.write(f"Found MemberEnglish: {member_en.name} (ID: {member_en.id})")
             else:
-                # 2. Check if the target ID is taken by a different member
-                existing_by_id = MemberEnglish.objects.filter(id=m_data['id']).first()
-                if existing_by_id:
-                    self.stdout.write(self.style.WARNING(f"Warning: ID {m_data['id']} is taken by '{existing_by_id.name}'. Renaming to '{m_data['name_en']}'..."))
-                    member_en = existing_by_id
-                    member_en.name = m_data['name_en']
-                    member_en.father_name = m_data['father_en']
-                    member_en.district = district
-                    member_en.sub_district = sub_district
-                    member_en.area = area
-                    member_en.save()
-                else:
-                    # 3. Create a fresh record with the targeted ID
-                    self.stdout.write(f"Creating new MemberEnglish with ID {m_data['id']}...")
-                    member_en = MemberEnglish.objects.create(
-                        id=m_data['id'],
-                        name=m_data['name_en'],
-                        father_name=m_data['father_en'],
-                        surname="Sabhaya",
-                        district=district,
-                        sub_district=sub_district,
-                        area=area,
-                        mobile_number=m_data['mobile'],
-                        email=m_data['email'],
-                        password=make_password("password123"),
-                        resident_address="Bhesan, Chorasi, Surat",
-                        blood_group="O+",
-                        date_of_birth="2000-01-01",
-                        is_approved=True,
-                        is_active=True,
-                    )
+                self.stdout.write(f"Creating new MemberEnglish: {m_data['name_en']}...")
+                member_en = MemberEnglish.objects.create(
+                    name=m_data["name_en"],
+                    father_name=m_data["father_en"],
+                    surname="Sabhaya",
+                    district=district,
+                    sub_district=sub_district,
+                    area=area,
+                    mobile_number=m_data["mobile"],
+                    email=m_data["email"],
+                    password=make_password("password123"),
+                    resident_address="Bhesan, Chorasi, Surat",
+                    blood_group="O+",
+                    date_of_birth="2000-01-01",
+                    is_approved=True,
+                    is_active=True,
+                )
 
             # Ensure MemberGujarati exists for this member
             member_gu, created = MemberGujarati.objects.get_or_create(
@@ -280,14 +267,14 @@ class Command(BaseCommand):
         self.stdout.write("\nAdding event data...")
         # Announcements
         ann1, ann1_created = Announcements.objects.get_or_create(
-            title="Sabhaya Parivar Annual Meet 2026",
+            title="Barvala Baval Parivar Annual Meet 2026",
             defaults={
                 "date": date(2026, 12, 25),
                 "show_result_button": True,
             }
         )
         if ann1_created:
-            self.stdout.write("Created announcement: Sabhaya Parivar Annual Meet 2026")
+            self.stdout.write("Created announcement: Barvala Baval Parivar Annual Meet 2026")
 
         ann2, ann2_created = Announcements.objects.get_or_create(
             title="Youth Leadership Seminar - Surat",
@@ -325,7 +312,7 @@ class Command(BaseCommand):
         # Notifications
         for m_data in members_data:
             n, n_created = Notification.objects.get_or_create(
-                message=f"Welcome to Sabhaya Parivar community portal, {m_data['name_en'].split()[0]}! Update your profile today.",
+                message=f"Welcome to Barvala Baval Parivar community portal, {m_data['name_en'].split()[0]}! Update your profile today.",
                 defaults={
                     "mobile_number": m_data['mobile'],
                     "date": date.today(),

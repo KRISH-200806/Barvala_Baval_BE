@@ -1,9 +1,11 @@
+from bson import ObjectId
 from django.db.models import Q
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework.views import APIView
 
 from apps.business.models import Business
 from main.pagination import DefaultPagination
+from main.responses import api_response
 from main.translations import get_translations
 from main.utils import get_full_media_url, get_thumbnail_url
 
@@ -13,11 +15,11 @@ class ListBusinessAdvertisementsView(APIView):
 
     @extend_schema(
         parameters=[
-            OpenApiParameter("category_id", int, OpenApiParameter.QUERY, required=False, description="Category ID"),
-            OpenApiParameter("sub_category_id", int, OpenApiParameter.QUERY, required=False, description="Sub-Category ID"),
-            OpenApiParameter("village_id", int, OpenApiParameter.QUERY, required=False, description="Village/Area ID"),
+            OpenApiParameter("category_id", str, OpenApiParameter.QUERY, required=False, description="Category ID"),
+            OpenApiParameter("sub_category_id", str, OpenApiParameter.QUERY, required=False, description="Sub-Category ID"),
+            OpenApiParameter("village_id", str, OpenApiParameter.QUERY, required=False, description="Village/Area ID"),
             OpenApiParameter("search", str, OpenApiParameter.QUERY, required=False, description="Search keyword"),
-            OpenApiParameter("user_id", int, OpenApiParameter.QUERY, required=False, description="User/Member ID"),
+            OpenApiParameter("user_id", str, OpenApiParameter.QUERY, required=False, description="User/Member ID"),
             OpenApiParameter("name", str, OpenApiParameter.QUERY, required=False, description="Member Name"),
         ]
     )
@@ -30,6 +32,19 @@ class ListBusinessAdvertisementsView(APIView):
         search = request.GET.get("search")
         member_id = request.GET.get("user_id")
         name = request.GET.get("name")
+
+        for param_name, param_val in (
+            ("category_id", category_id),
+            ("sub_category_id", sub_category_id),
+            ("village_id", village_id),
+            ("user_id", member_id),
+        ):
+            if param_val and not ObjectId.is_valid(str(param_val)):
+                return api_response(
+                    ok=False,
+                    message=f"Invalid {param_name}. Must be a valid ObjectId.",
+                    http_code=400,
+                )
 
         advertisements = Business.objects.select_related(
             "member", "member__area", "member_guj", "member_guj__area", "business_type", "business_sub_category"

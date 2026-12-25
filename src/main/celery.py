@@ -4,6 +4,6 @@ from celery import Celery
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "main.settings")
 
-app = Celery("sabhaya_parivar")
+app = Celery("barvala_baval_parivar")
 app.config_from_object("django.conf:settings", namespace="CELERY")
 app.autodiscover_tasks()

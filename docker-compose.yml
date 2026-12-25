@@ -6,7 +6,7 @@ services:
     command: python manage.py runserver 0.0.0.0:8000
     volumes:
       - .:/app
-    working_dir: /app/src/sabhaya_parivar
+    working_dir: /app/src
     ports:
       - "8000:8000"
     env_file: .env
@@ -15,15 +15,11 @@ services:
       - redis
 
   db:
-    image: postgres:15
-    environment:
-      POSTGRES_DB: sabhaya_parivar
-      POSTGRES_USER: sabhaya_parivar
-      POSTGRES_PASSWORD: sabhaya_parivar
+    image: mongo:7
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - mongo_data:/data/db
     ports:
-      - "5432:5432"
+      - "27017:27017"
 
   redis:
     image: redis:7
@@ -35,11 +31,11 @@ services:
     command: celery -A main worker -l info
     volumes:
       - .:/app
-    working_dir: /app/src/sabhaya_parivar
+    working_dir: /app/src
     env_file: .env
     depends_on:
       - db
       - redis
 
 volumes:
-  postgres_data:
+  mongo_data:

@@ -17,16 +17,16 @@ app_name = "business"
 
 urlpatterns = [
     path("category/", ListMainCategoriesView.as_view(), name="list-main-categories"),
-    path("subcategory/<int:id>/", ListSubCategoriesView.as_view(), name="list-sub-categories"),
+    path("subcategory/<str:id>/", ListSubCategoriesView.as_view(), name="list-sub-categories"),
     path("create-category/", LoadBusinessCategoriesView.as_view(), name="load-categories"),
     path("", ListBusinessAdvertisementsView.as_view(), name="advertisements"),
     path("create/", CreateBusinessView.as_view(), name="create"),
-    path("<int:id>/", UpdateBusinessView.as_view(), name="update"),
-    path("<int:id>/delete/", DeleteBusinessView.as_view(), name="delete"),
     path("approve-decline/", ApproveDeclineBusinessView.as_view(), name="approve-decline"),
     path("pending-list/", ListPendingBusinessesView.as_view(), name="pending-list"),
     path("report/", ReportBusinessView.as_view(), name="report-business"),
     path("reports/", ListBusinessReportsView.as_view(), name="list-reports"),
     path("reports/resolve/", ResolveBusinessReportView.as_view(), name="resolve-report"),
+    path("<str:id>/", UpdateBusinessView.as_view(), name="update"),
+    path("<str:id>/delete/", DeleteBusinessView.as_view(), name="delete"),
 ]
 

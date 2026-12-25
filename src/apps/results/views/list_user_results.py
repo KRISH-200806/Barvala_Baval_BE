@@ -1,3 +1,4 @@
+from bson import ObjectId
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework.views import APIView
 
@@ -22,12 +23,14 @@ def _serialize(request, result):
 
 
 class ListUserResultsView(APIView):
-    @extend_schema(parameters=[OpenApiParameter("user_id", int, OpenApiParameter.QUERY, required=False)])
+    @extend_schema(parameters=[OpenApiParameter("user_id", str, OpenApiParameter.QUERY, required=False)])
     def get(self, request):
         translations = get_translations(request)
         member_id = request.query_params.get("user_id")
 
         if member_id:
+            if not ObjectId.is_valid(str(member_id)):
+                return api_response(ok=False, message="Invalid user_id. Must be a valid ObjectId.", http_code=400)
             result = UserResult.objects.filter(user=member_id).first()
             if not result:
                 return api_response(

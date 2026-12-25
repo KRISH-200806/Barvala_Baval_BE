@@ -1,12 +1,12 @@
-# Sabhaya-Parivar-Backend
+# Barvala-Baval-Parivar-Backend
 
 Django 4.2 LTS + DRF backend. Project config package is `main`, never `config`/`core`.
 
 ## Layout
 
-- `src/sabhaya_parivar/main/` — settings, urls, celery, asgi/wsgi, middlewares, pagination, exceptions, fields, serializers, responses (`api_response`), translations (`get_translations`), notifications (OneSignal stub).
-- `src/sabhaya_parivar/apps/` — domain apps (`apps.users` is the folder-structure reference implementation; the rest are the actual product domain).
-- `src/sabhaya_parivar/translations/{en,gu}.json` — flat message catalogs, looked up via `main/translations.get_translations(request)` (`?language=en|gu` query param). `main/middlewares.LanguageMiddleware` activates Django i18n per-request from the same param.
+- `src/main/` — settings, urls, celery, asgi/wsgi, middlewares, pagination, exceptions, fields, serializers, responses (`api_response`), translations (`get_translations`), notifications (OneSignal stub).
+- `src/apps/` — domain apps (`apps.users` is the folder-structure reference implementation; the rest are the actual product domain).
+- `src/translations/{en,gu}.json` — flat message catalogs, looked up via `main/translations.get_translations(request)` (`?language=en|gu` query param). `main/middlewares.LanguageMiddleware` activates Django i18n per-request from the same param.
 - `tests/system/<app_name>/` — tests mirror app structure 1:1, not inside the app. Authoritative over the conflicting layout described in `docs/conventions/09-testing.md` — see the note at the top of that file.
 - `docs/conventions/` — numbered convention docs (00 overview, 01-12 imported from the prior project). Read `08-folder-structure.md` before adding a new app.
 - `docs/reference-only/` — carried over from the prior project (fintruck), business-specific (Plaid/banking/journal-entries), not active convention.
@@ -40,7 +40,7 @@ Ported from Sabhaya-Parivar-Backend-V2, restructured to match this repo's conven
 
 ```bash
 source .venv/bin/activate
-cd src/sabhaya_parivar
+cd src
 python manage.py migrate
 python manage.py runserver
 ```

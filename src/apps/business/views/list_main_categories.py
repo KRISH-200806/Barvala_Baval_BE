@@ -11,7 +11,7 @@ class ListMainCategoriesView(APIView):
         lang = getattr(request, "language", "en")
 
         def build():
-            data = [{"id": c.id, "name": c.name} for c in MainCategory.objects.all()]
+            data = [{"id": str(c.id), "name": c.name} for c in MainCategory.objects.all()]
             return {
                 "status": True,
                 "message": translations.get("main_categories_fetched", "Main categories fetched successfully"),

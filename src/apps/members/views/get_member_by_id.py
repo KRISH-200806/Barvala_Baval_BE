@@ -1,3 +1,4 @@
+from bson import ObjectId
 from django.db.models import Q
 from rest_framework.views import APIView
 
@@ -15,6 +16,11 @@ class GetMemberByIdView(APIView):
     def get(self, request, id):
         translations = get_translations(request)
         language = request.GET.get("language", "en")
+
+        if not ObjectId.is_valid(str(id)):
+            return api_response(
+                ok=False, message=translations.get("user_not_found", "User not found"), http_code=400
+            )
 
         gu_member = MemberGujarati.objects.filter(id=id, is_deleted=False).first()
         en_member = MemberEnglish.objects.filter(id=id, is_deleted=False).first()

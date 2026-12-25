@@ -54,7 +54,7 @@ In `.vscode/launch.json`
             "type": "python",
             "request": "launch",
             "cwd": "${workspaceFolder}/src",
-            "program": "sabhaya_parivar/manage.py",
+            "program": "manage.py",
             "args": [
                 "runserver"
             ],
