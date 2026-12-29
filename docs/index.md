@@ -9,7 +9,7 @@ These are step-by-step tutorials to help you get started with the backend projec
 
 ## Coding conventions
 
-These are coding conventions and guidelines for the Kathiriya-Parivar-Backend project. They define our architectural patterns, code style, and best practices to ensure consistency across the codebase.
+These are coding conventions and guidelines for the Barvala-Baval-Parivar-Backend project. They define our architectural patterns, code style, and best practices to ensure consistency across the codebase.
 
 ### Table of Contents
 

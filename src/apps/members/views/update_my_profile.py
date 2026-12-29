@@ -14,6 +14,8 @@ class UpdateMyProfileRequestSerializer(BaseSerializer):
     guj_name = serializers.CharField(max_length=255, required=False)
     father_name = serializers.CharField(max_length=255, required=False)
     guj_father_name = serializers.CharField(max_length=255, required=False)
+    surname = serializers.CharField(max_length=255, required=False, allow_blank=True)
+    guj_surname = serializers.CharField(max_length=255, required=False, allow_blank=True)
     email = serializers.EmailField(required=False)
     blood_group = serializers.CharField(max_length=5, required=False)
     resident_address = serializers.CharField(required=False)
@@ -43,6 +45,8 @@ class UpdateMyProfileView(APIView):
             guj_name=data.get("guj_name"),
             father_name=data.get("father_name"),
             guj_father_name=data.get("guj_father_name"),
+            surname=data.get("surname"),
+            guj_surname=data.get("guj_surname"),
             email=data.get("email"),
             blood_group=data.get("blood_group"),
             resident_address=data.get("resident_address"),

@@ -6,7 +6,6 @@ from apps.geography.models import Area, District, SubDistrict
 from apps.geography.utils import resolve_geography
 from apps.members.exceptions import MemberAlreadyExistsError, MobileNumberAlreadyRegisteredError
 from apps.members.models import MemberEnglish, MemberGujarati
-from apps.members.services.strip_default_surname import strip_default_surname
 from main.notifications import send_notification
 
 logger = logging.getLogger(__name__)
@@ -18,6 +17,8 @@ def register_member(
     guj_name: str,
     father_name: str | None = None,
     guj_father_name: str | None = None,
+    surname: str | None = None,
+    guj_surname: str | None = None,
     district_id: str,
     sub_district_id: str,
     area_id: str,
@@ -28,14 +29,10 @@ def register_member(
     date_of_birth: str | None = None,
     onesignal_id: str = "",
 ) -> MemberEnglish:
-    name = strip_default_surname(name)
     father_name = father_name or ""
     guj_father_name = guj_father_name or ""
-    if father_name:
-        father_name = strip_default_surname(father_name)
-    guj_name = strip_default_surname(guj_name, is_gujarati=True)
-    if guj_father_name:
-        guj_father_name = strip_default_surname(guj_father_name, is_gujarati=True)
+    surname = surname or ""
+    guj_surname = guj_surname or ""
 
     existing_en = MemberEnglish.objects.filter(email=email).first()
     existing_gu = MemberGujarati.objects.filter(email=email).first()
@@ -76,6 +73,7 @@ def register_member(
     en_member = MemberEnglish.objects.create(
         name=name,
         father_name=father_name,
+        surname=surname,
         district=district,
         sub_district=sub_district,
         area=area,
@@ -91,6 +89,7 @@ def register_member(
         member=en_member,
         name=guj_name,
         father_name=guj_father_name,
+        surname=guj_surname,
         district=district,
         sub_district=sub_district,
         area=area,

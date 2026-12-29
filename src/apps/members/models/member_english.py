@@ -4,7 +4,7 @@ from django.db import models
 class MemberEnglish(models.Model):
     name = models.CharField(max_length=255)
     father_name = models.CharField(max_length=255, blank=True, default="")
-    surname = models.CharField(max_length=255, default="Sabhaya")
+    surname = models.CharField(max_length=255, blank=True, default="")
     district = models.ForeignKey("geography.District", on_delete=models.CASCADE, related_name="english_members")
     sub_district = models.ForeignKey(
         "geography.SubDistrict", on_delete=models.CASCADE, related_name="english_members"

@@ -21,7 +21,7 @@ def test_block_member_flow():
     blocker = MemberEnglish.objects.create(
         name="Blocker",
         father_name="Father",
-        surname="Sabhaya",
+        surname="Patel",
         district=district,
         sub_district=sub_district,
         area=area,
@@ -36,7 +36,7 @@ def test_block_member_flow():
         member=blocker,
         name="બ્લોકર",
         father_name="ફાધર",
-        surname="સભાયા",
+        surname="પટેલ",
         district=district,
         sub_district=sub_district,
         area=area,
@@ -51,7 +51,7 @@ def test_block_member_flow():
     target = MemberEnglish.objects.create(
         name="Target",
         father_name="Father",
-        surname="Sabhaya",
+        surname="Patel",
         district=district,
         sub_district=sub_district,
         area=area,
@@ -65,7 +65,7 @@ def test_block_member_flow():
         member=target,
         name="ટાર્ગેટ",
         father_name="ફાધર",
-        surname="સભાયા",
+        surname="પટેલ",
         district=district,
         sub_district=sub_district,
         area=area,
@@ -80,7 +80,7 @@ def test_block_member_flow():
     other = MemberEnglish.objects.create(
         name="Other",
         father_name="Father",
-        surname="Sabhaya",
+        surname="Patel",
         district=district,
         sub_district=sub_district,
         area=area,
@@ -162,7 +162,7 @@ def test_block_member_flow():
     admin_member = MemberEnglish.objects.create(
         name="Admin",
         father_name="Father",
-        surname="Sabhaya",
+        surname="Patel",
         district=district,
         sub_district=sub_district,
         area=area,

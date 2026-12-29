@@ -14,7 +14,7 @@ def _create_member(district, sub_district, area, *, name, email, mobile, gu_name
     en = MemberEnglish.objects.create(
         name=name,
         father_name="Father",
-        surname="Sabhaya",
+        surname="Patel",
         district=district,
         sub_district=sub_district,
         area=area,
@@ -27,7 +27,7 @@ def _create_member(district, sub_district, area, *, name, email, mobile, gu_name
         member=en,
         name=gu_name or name,
         father_name="પિતા",
-        surname="સભાયા",
+        surname="પટેલ",
         district=district,
         sub_district=sub_district,
         area=area,

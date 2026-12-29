@@ -146,7 +146,7 @@ class ListMembersView(APIView):
                 "id": m.id,
                 "profile_image": get_full_media_url(m.profile_image, request),
                 "profile_image_thumb": get_thumbnail_url(m.profile_image, (128, 128), request),
-                "name": f"{m.name} {m.father_name} {m.surname}" if m.father_name else f"{m.surname} {m.name}",
+                "name": " ".join(part for part in (m.name, m.father_name, m.surname) if part),
                 "village": m.area.name if m.area else "",
                 "sub_division": m.sub_district.name if m.sub_district else "",
                 "district": m.district.name if m.district else "",

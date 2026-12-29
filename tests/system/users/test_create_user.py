@@ -8,8 +8,8 @@ from rest_framework.test import APIClient
 def test_create_user_returns_201():
     client = APIClient()
     payload = {
-        "username": "jaysabhaya",
-        "email": "jaysabhaya99@gmail.com",
+        "username": "jaypatel",
+        "email": "jaypatel99@gmail.com",
         "password": "supersecret123",
     }
 

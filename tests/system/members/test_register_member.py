@@ -39,6 +39,8 @@ def test_register_member_with_optional_fields_missing():
 
     assert member_en.father_name == ""
     assert member_gu.father_name == ""
+    assert member_en.surname == ""
+    assert member_gu.surname == ""
     assert member_en.gender is None
     assert member_gu.gender is None
 
@@ -59,6 +61,8 @@ def test_register_member_with_optional_fields_provided():
         "guj_name": "રાજેશ",
         "father_name": "Kishorbhai",
         "guj_father_name": "કિશોરભાઈ",
+        "surname": "Patel",
+        "guj_surname": "પટેલ",
         "district": str(district.id),
         "sub_district": str(sub_district.id),
         "village": str(area.id),
@@ -78,6 +82,8 @@ def test_register_member_with_optional_fields_provided():
 
     assert member_en.father_name == "Kishorbhai"
     assert member_gu.father_name == "કિશોરભાઈ"
+    assert member_en.surname == "Patel"
+    assert member_gu.surname == "પટેલ"
     assert member_en.gender == "Female"
     assert member_gu.gender == "Female"
 

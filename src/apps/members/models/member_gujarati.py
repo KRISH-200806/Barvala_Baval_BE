@@ -5,7 +5,7 @@ class MemberGujarati(models.Model):
     member = models.ForeignKey("members.MemberEnglish", on_delete=models.CASCADE, related_name="gujarati_record")
     name = models.CharField(max_length=255)
     father_name = models.CharField(max_length=255, blank=True, default="")
-    surname = models.CharField(max_length=255, default="સભાયા")
+    surname = models.CharField(max_length=255, blank=True, default="")
     district = models.ForeignKey("geography.District", on_delete=models.CASCADE, related_name="gujarati_members")
     sub_district = models.ForeignKey(
         "geography.SubDistrict", on_delete=models.CASCADE, related_name="gujarati_members"

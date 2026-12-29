@@ -14,6 +14,8 @@ def strip_default_surname(name: str, *, is_gujarati: bool = False) -> str:
         return name
 
     surname = settings.DEFAULT_SURNAME_GU if is_gujarati else settings.DEFAULT_SURNAME_EN
+    if not surname:
+        return name
     if is_gujarati:
         cleaned = name.replace(surname, "")
     else:

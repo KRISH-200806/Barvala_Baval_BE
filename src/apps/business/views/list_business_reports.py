@@ -52,7 +52,7 @@ class ListBusinessReportsView(APIView):
                     "id": r.business.id,
                     "name": r.business.business_name,
                     "owner": (
-                        f"{r.business.member.name} {r.business.member.surname}"
+                        " ".join(p for p in (r.business.member.name, r.business.member.surname) if p)
                         if r.business.member
                         else ""
                     ),
@@ -60,7 +60,7 @@ class ListBusinessReportsView(APIView):
                 },
                 "reporter": {
                     "id": r.reporter.id,
-                    "name": f"{r.reporter.name} {r.reporter.surname}",
+                    "name": " ".join(p for p in (r.reporter.name, r.reporter.surname) if p),
                     "email": r.reporter.email,
                 },
             }

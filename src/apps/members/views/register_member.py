@@ -16,6 +16,8 @@ class RegisterMemberRequestSerializer(BaseSerializer):
     guj_name = serializers.CharField(max_length=255)
     father_name = serializers.CharField(max_length=255, required=False, allow_blank=True, allow_null=True)
     guj_father_name = serializers.CharField(max_length=255, required=False, allow_blank=True, allow_null=True)
+    surname = serializers.CharField(max_length=255, required=False, allow_blank=True, allow_null=True, default="")
+    guj_surname = serializers.CharField(max_length=255, required=False, allow_blank=True, allow_null=True, default="")
     district = ObjectIdOrIntField()
     sub_district = ObjectIdOrIntField()
     village = ObjectIdOrIntField()
@@ -45,6 +47,8 @@ class RegisterMemberView(APIView):
                 guj_name=data["guj_name"],
                 father_name=data.get("father_name"),
                 guj_father_name=data.get("guj_father_name"),
+                surname=data.get("surname"),
+                guj_surname=data.get("guj_surname"),
                 district_id=data["district"],
                 sub_district_id=data["sub_district"],
                 area_id=data["village"],

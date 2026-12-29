@@ -29,11 +29,11 @@ print()
 
 # Map announcement title → image path
 ANNOUNCEMENT_IMAGES = {
-    'કઠીરિયા પરિવાર વાર્ષિક મિલન ૨૦૨૫':        'announcements/ann_family_gathering.png',
+    'બરવાળા બાવળ પરિવાર વાર્ષિક મિલન ૨૦૨૫':        'announcements/ann_family_gathering.png',
     'ગુજરાત સ્થાપના દિવસ ઉજવણી - ૧ મે ૨૦૨૫':  'announcements/ann_gujarat_day.png',
-    'કઠીરિયા પરિવાર રક્તદાન શિબિર - રાજકોટ':    'announcements/ann_blood_donation.png',
+    'બરવાળા બાવળ પરિવાર રક્તદાન શિબિર - રાજકોટ':    'announcements/ann_blood_donation.png',
     'ઉત્તરાયણ ઉજવણી - મકરસંક્રાન્તિ ૨૦૨૫':    'announcements/ann_uttarayan.png',
-    'નવરાત્રિ ગરબા ઉત્સવ - કઠીરિયા પરિવાર':    'announcements/ann_navratri.png',
+    'નવરાત્રિ ગરબા ઉત્સવ - બરવાળા બાવળ પરિવાર':    'announcements/ann_navratri.png',
 }
 
 ann_updated = 0

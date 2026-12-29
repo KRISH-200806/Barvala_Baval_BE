@@ -10,6 +10,8 @@ def update_member_profile(
     guj_name: str | None = None,
     father_name: str | None = None,
     guj_father_name: str | None = None,
+    surname: str | None = None,
+    guj_surname: str | None = None,
     email: str | None = None,
     blood_group: str | None = None,
     resident_address: str | None = None,
@@ -33,6 +35,8 @@ def update_member_profile(
             gu_member.name = guj_name
         if guj_father_name is not None:
             gu_member.father_name = guj_father_name or ""
+        if guj_surname is not None:
+            gu_member.surname = guj_surname or ""
         if email:
             gu_member.email = email
         if gender is not None:
@@ -61,6 +65,8 @@ def update_member_profile(
         member.name = name
     if father_name is not None:
         member.father_name = father_name or ""
+    if surname is not None:
+        member.surname = surname or ""
     if email:
         member.email = email
     if gender is not None:

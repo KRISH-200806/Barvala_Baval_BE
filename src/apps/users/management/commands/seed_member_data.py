@@ -32,11 +32,11 @@ class Command(BaseCommand):
         members_data = [
             {
                 "id": 7,
-                "name_en": "Dhruv Anilbhai Sabhaya",
+                "name_en": "Dhruv Anilbhai",
                 "father_en": "Anilbhai",
-                "name_gu": "ધ્રુવ અનિલભાઈ સભાયા",
+                "name_gu": "ધ્રુવ અનિલભાઈ",
                 "father_gu": "અનિલભાઈ",
-                "email": "dhruv.sabhaya@example.com",
+                "email": "dhruv.member@example.com",
                 "mobile": "9876543210",
                 "businesses": [
                     {
@@ -47,7 +47,7 @@ class Command(BaseCommand):
                         "phone": "9876543210",
                     },
                     {
-                        "name": "Sabhaya Realty",
+                        "name": "Barvala Baval Realty",
                         "cat_name": "Real Estate Services",
                         "subcat_name": "Property Consulting & Brokerage",
                         "address": "102, Diamond Avenue, Chorasi, Surat",
@@ -64,15 +64,15 @@ class Command(BaseCommand):
             },
             {
                 "id": 8,
-                "name_en": "Parth Harshadibhai Sabhaya",
+                "name_en": "Parth Harshadibhai",
                 "father_en": "Harshadibhai",
-                "name_gu": "પાર્થ હર્ષદભાઈ સભાયા",
+                "name_gu": "પાર્થ હર્ષદભાઈ",
                 "father_gu": "હર્ષદભાઈ",
-                "email": "parth.sabhaya@example.com",
+                "email": "parth.member@example.com",
                 "mobile": "9876543220",
                 "businesses": [
                     {
-                        "name": "Sabhaya Digital Studio",
+                        "name": "Parth Digital Studio",
                         "cat_name": "Technology & IT",
                         "subcat_name": "Software Development",
                         "address": "205, Silver Plaza, Surat",
@@ -93,7 +93,7 @@ class Command(BaseCommand):
                         "phone": "9876543222",
                     },
                     {
-                        "name": "Sabhaya Dental Care",
+                        "name": "Parth Dental Care",
                         "cat_name": "Healthcare Services",
                         "subcat_name": "Medical Clinics & Diagnostics",
                         "address": "First Floor, Life Line Hospital, Surat",
@@ -103,11 +103,11 @@ class Command(BaseCommand):
             },
             {
                 "id": 9,
-                "name_en": "Mansukhbhai Kurjibhai Sabhaya",
+                "name_en": "Mansukhbhai Kurjibhai",
                 "father_en": "Kurjibhai",
-                "name_gu": "મનસુખભાઈ કુરજીભાઈ સભાયા",
+                "name_gu": "મનસુખભાઈ કુરજીભાઈ",
                 "father_gu": "કુરજીભાઈ",
-                "email": "mansukh.sabhaya@example.com",
+                "email": "mansukh.member@example.com",
                 "mobile": "9876543230",
                 "businesses": [
                     {
@@ -125,7 +125,7 @@ class Command(BaseCommand):
                         "phone": "9876543231",
                     },
                     {
-                        "name": "Sabhaya Farm Fresh",
+                        "name": "Bhesan Farm Fresh",
                         "cat_name": "Agriculture & Farming",
                         "subcat_name": "Organic Produce & Distribution",
                         "address": "NH-8 Bypass, Bhesan, Surat",
@@ -142,11 +142,11 @@ class Command(BaseCommand):
             },
             {
                 "id": 10,
-                "name_en": "Nirav Rameshbhai Sabhaya",
+                "name_en": "Nirav Rameshbhai",
                 "father_en": "Rameshbhai",
-                "name_gu": "નીરવ રમેશભાઈ સભાયા",
+                "name_gu": "નીરવ રમેશભાઈ",
                 "father_gu": "રમેશભાઈ",
-                "email": "nirav.sabhaya@example.com",
+                "email": "nirav.member@example.com",
                 "mobile": "9876543240",
                 "businesses": [
                     {
@@ -197,7 +197,7 @@ class Command(BaseCommand):
                 member_en = MemberEnglish.objects.create(
                     name=m_data["name_en"],
                     father_name=m_data["father_en"],
-                    surname="Sabhaya",
+                    surname="",
                     district=district,
                     sub_district=sub_district,
                     area=area,
@@ -217,7 +217,7 @@ class Command(BaseCommand):
                 defaults={
                     "name": m_data['name_gu'],
                     "father_name": m_data['father_gu'],
-                    "surname": "સભાયા",
+                    "surname": "",
                     "district": district,
                     "sub_district": sub_district,
                     "area": area,

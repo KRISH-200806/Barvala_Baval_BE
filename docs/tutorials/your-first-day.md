@@ -127,14 +127,14 @@ Now that everything is prepared, you can get to checking out a copy of the proje
 Github and completing the setup.
 
 ```shell
-git clone git@github.com:<org>/Kathiriya-Parivar-Backend.git
+git clone git@github.com:<org>/Barvala_Baval_BE.git
 ```
 
 The change directory into your newly cloned copy of the source code and complete the
 set up:
 
 ```shell
-cd Kathiriya-Parivar-Backend
+cd Barvala_Baval_BE
 ```
 
 Then set the version of python you want to use for this project every time you open it:
