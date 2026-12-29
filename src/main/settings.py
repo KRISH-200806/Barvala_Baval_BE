@@ -130,7 +130,7 @@ MIGRATION_MODULES = {
 # Cache
 
 REDIS_URL = env("REDIS_URL", default="")
-if TESTING or (DEBUG and not REDIS_URL):
+if TESTING or not REDIS_URL:
     CACHES = {
         "default": {
             "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
@@ -140,7 +140,7 @@ else:
     CACHES = {
         "default": {
             "BACKEND": "django.core.cache.backends.redis.RedisCache",
-            "LOCATION": REDIS_URL or "redis://localhost:6379/1",
+            "LOCATION": REDIS_URL,
         }
     }
 
