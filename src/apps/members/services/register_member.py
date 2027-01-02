@@ -29,10 +29,10 @@ def register_member(
     date_of_birth: str | None = None,
     onesignal_id: str = "",
 ) -> MemberEnglish:
-    father_name = father_name or ""
-    guj_father_name = guj_father_name or ""
-    surname = surname or ""
-    guj_surname = guj_surname or ""
+    father_name = (father_name or "").strip()
+    guj_father_name = (guj_father_name or "").strip()
+    surname = (surname or "").strip()
+    guj_surname = (guj_surname or "").strip()
 
     existing_en = MemberEnglish.objects.filter(email=email).first()
     existing_gu = MemberGujarati.objects.filter(email=email).first()

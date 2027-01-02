@@ -32,6 +32,7 @@ class ListPendingApprovalsView(APIView):
                 "id": m.id,
                 "name": m.name,
                 "father_name": m.father_name,
+                "surname": m.surname,
                 "email": m.email,
                 "mobile_number": m.mobile_number,
                 "village": m.area.name if m.area else "",
