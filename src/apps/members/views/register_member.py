@@ -4,6 +4,7 @@ from rest_framework import serializers
 from rest_framework.views import APIView
 
 from apps.geography.models import Area, District, SubDistrict
+from apps.geography.utils import get_allowed_village_name
 from apps.members.exceptions import MemberAlreadyExistsError, MobileNumberAlreadyRegisteredError
 from apps.members.services.register_member import register_member
 from main.responses import api_response
@@ -18,15 +19,22 @@ class RegisterMemberRequestSerializer(BaseSerializer):
     guj_father_name = serializers.CharField(max_length=255, required=False, allow_blank=True, allow_null=True)
     surname = serializers.CharField(max_length=255, required=False, allow_blank=True, allow_null=True, default="")
     guj_surname = serializers.CharField(max_length=255, required=False, allow_blank=True, allow_null=True, default="")
-    district = ObjectIdOrIntField()
-    sub_district = ObjectIdOrIntField()
-    village = ObjectIdOrIntField()
+    district = ObjectIdOrIntField(required=False, allow_null=True)
+    sub_district = ObjectIdOrIntField(required=False, allow_null=True)
+    village = ObjectIdOrIntField(required=False, allow_null=True)
     mobile = serializers.CharField(max_length=15, required=False, allow_blank=True, allow_null=True, default="")
     email = serializers.EmailField()
     password = serializers.CharField(write_only=True, min_length=6)
     gender = serializers.ChoiceField(choices=["Male", "Female"], required=False, allow_null=True, allow_blank=True)
     date_of_birth = serializers.CharField(required=False, allow_blank=True, allow_null=True)
     onesignal_id = serializers.CharField(required=False, allow_blank=True, default="")
+
+    def validate(self, attrs):
+        if not get_allowed_village_name():
+            missing = {k: ["This field is required."] for k in ("district", "sub_district", "village") if not attrs.get(k)}
+            if missing:
+                raise serializers.ValidationError(missing)
+        return attrs
 
 
 class RegisterMemberResponseSerializer(BaseSerializer):
@@ -49,9 +57,9 @@ class RegisterMemberView(APIView):
                 guj_father_name=data.get("guj_father_name"),
                 surname=data.get("surname"),
                 guj_surname=data.get("guj_surname"),
-                district_id=data["district"],
-                sub_district_id=data["sub_district"],
-                area_id=data["village"],
+                district_id=data.get("district"),
+                sub_district_id=data.get("sub_district"),
+                area_id=data.get("village"),
                 mobile_number=data.get("mobile") or "",
                 email=data["email"],
                 password=data["password"],

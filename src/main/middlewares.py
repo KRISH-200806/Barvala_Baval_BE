@@ -3,6 +3,8 @@ import time
 
 from django.utils import translation
 
+from main.translations import get_request_language
+
 logger = logging.getLogger(__name__)
 
 
@@ -11,7 +13,7 @@ class LanguageMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
-        language = request.GET.get("language", "en")
+        language = get_request_language(request)
         request.language = language
         translation.activate(language)
         response = self.get_response(request)

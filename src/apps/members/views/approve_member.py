@@ -8,7 +8,7 @@ from apps.members.permissions import IsAdminMember
 from apps.members.services.approve_member import approve_member
 from main.responses import api_response
 from main.serializers import BaseSerializer, ObjectIdField
-from main.translations import get_translations
+from main.translations import get_request_language, get_translations
 
 
 class ApproveMemberRequestSerializer(BaseSerializer):
@@ -23,7 +23,7 @@ class ApproveMemberView(APIView):
     @extend_schema(request=ApproveMemberRequestSerializer)
     def put(self, request):
         translations = get_translations(request)
-        language = request.GET.get("language", "en")
+        language = get_request_language(request)
 
         request_serializer = ApproveMemberRequestSerializer(data=request.data)
         request_serializer.is_valid(raise_exception=True)

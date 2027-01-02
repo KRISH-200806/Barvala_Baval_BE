@@ -4,7 +4,7 @@ from apps.business.models import Business
 from apps.members.authentication import MemberJWTAuthentication
 from apps.members.permissions import IsAdminMember
 from main.pagination import DefaultPagination
-from main.translations import get_translations
+from main.translations import get_request_language, get_translations
 from main.utils import get_full_media_url
 
 
@@ -15,7 +15,7 @@ class ListPendingBusinessesView(APIView):
 
     def get(self, request):
         translations = get_translations(request)
-        language = request.GET.get("language", "en")
+        language = get_request_language(request)
 
         businesses = (
             Business.objects.filter(approval_status=Business.ApprovalStatus.PENDING, is_deleted=False)

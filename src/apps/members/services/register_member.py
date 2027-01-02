@@ -3,12 +3,48 @@ import logging
 from django.contrib.auth.hashers import make_password
 
 from apps.geography.models import Area, District, SubDistrict
-from apps.geography.utils import resolve_geography
+from apps.geography.utils import get_allowed_village_name, resolve_geography
 from apps.members.exceptions import MemberAlreadyExistsError, MobileNumberAlreadyRegisteredError
 from apps.members.models import MemberEnglish, MemberGujarati
 from main.notifications import send_notification
 
 logger = logging.getLogger(__name__)
+
+
+def _resolve_registration_location(
+    *,
+    district_id: str | None,
+    sub_district_id: str | None,
+    area_id: str | None,
+) -> tuple[District, SubDistrict, Area]:
+    """Resolve registration geography and enforce optional ALLOWED_VILLAGE_NAME restriction."""
+    allowed_village = get_allowed_village_name()
+    if allowed_village and not district_id and not sub_district_id:
+        area = (
+            resolve_geography(Area, area_id)
+            if area_id
+            else Area.objects.select_related("sub_district", "sub_district__district")
+            .filter(name__iexact=allowed_village)
+            .first()
+        )
+        if not area:
+            raise Area.DoesNotExist(f"Default village '{allowed_village}' not found.")
+        if area.name.strip().lower() != allowed_village.lower():
+            raise Area.DoesNotExist(f"Only {allowed_village} village registration is allowed.")
+        return area.sub_district.district, area.sub_district, area
+
+    district = resolve_geography(District, district_id)
+    if not district:
+        raise District.DoesNotExist("District matching query does not exist.")
+    sub_district = resolve_geography(SubDistrict, sub_district_id, district=district)
+    if not sub_district:
+        raise SubDistrict.DoesNotExist("SubDistrict matching query does not exist.")
+    area = resolve_geography(Area, area_id, sub_district=sub_district)
+    if not area:
+        raise Area.DoesNotExist("Area matching query does not exist.")
+    if allowed_village and area.name.strip().lower() != allowed_village.lower():
+        raise Area.DoesNotExist(f"Only {allowed_village} village registration is allowed.")
+    return district, sub_district, area
 
 
 def register_member(
@@ -19,9 +55,9 @@ def register_member(
     guj_father_name: str | None = None,
     surname: str | None = None,
     guj_surname: str | None = None,
-    district_id: str,
-    sub_district_id: str,
-    area_id: str,
+    district_id: str | None = None,
+    sub_district_id: str | None = None,
+    area_id: str | None = None,
     mobile_number: str = "",
     email: str,
     password: str,
@@ -60,15 +96,11 @@ def register_member(
     ):
         raise MobileNumberAlreadyRegisteredError("Mobile number already registered")
 
-    district = resolve_geography(District, district_id)
-    if not district:
-        raise District.DoesNotExist("District matching query does not exist.")
-    sub_district = resolve_geography(SubDistrict, sub_district_id, district=district)
-    if not sub_district:
-        raise SubDistrict.DoesNotExist("SubDistrict matching query does not exist.")
-    area = resolve_geography(Area, area_id, sub_district=sub_district)
-    if not area:
-        raise Area.DoesNotExist("Area matching query does not exist.")
+    district, sub_district, area = _resolve_registration_location(
+        district_id=district_id,
+        sub_district_id=sub_district_id,
+        area_id=area_id,
+    )
 
     en_member = MemberEnglish.objects.create(
         name=name,

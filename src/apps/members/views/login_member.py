@@ -7,7 +7,7 @@ from apps.members.exceptions import InvalidCredentialsError, MemberDeletedError,
 from apps.members.services.authenticate_member import authenticate_member
 from main.responses import api_response
 from main.serializers import BaseSerializer
-from main.translations import get_translations
+from main.translations import get_request_language, get_translations
 
 
 class LoginMemberRequestSerializer(BaseSerializer):
@@ -22,7 +22,7 @@ class LoginMemberView(APIView):
     @extend_schema(request=LoginMemberRequestSerializer)
     def post(self, request):
         translations = get_translations(request)
-        language = request.GET.get("language", "en")
+        language = get_request_language(request)
 
         request_serializer = LoginMemberRequestSerializer(data=request.data)
         request_serializer.is_valid(raise_exception=True)

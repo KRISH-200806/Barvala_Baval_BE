@@ -237,6 +237,7 @@ MEMBER_JWT_EXPIRY_DAYS = env.int("MEMBER_JWT_EXPIRY_DAYS", default=1000)
 
 DEFAULT_SURNAME_EN = env("DEFAULT_SURNAME_EN", default="")
 DEFAULT_SURNAME_GU = env("DEFAULT_SURNAME_GU", default="")
+ALLOWED_VILLAGE_NAME = env("ALLOWED_VILLAGE_NAME", default="").strip()
 
 
 # Email (OTP delivery)
