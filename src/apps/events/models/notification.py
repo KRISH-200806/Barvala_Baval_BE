@@ -7,5 +7,10 @@ class Notification(models.Model):
     date = models.DateField()
     status = models.BooleanField(default=True)
 
+    class Meta:
+        indexes = [
+            models.Index(fields=["status", "-date"], name="notif_status_date_idx"),
+        ]
+
     def __str__(self):
         return self.message

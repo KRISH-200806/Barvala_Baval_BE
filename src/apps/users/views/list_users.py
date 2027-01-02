@@ -13,5 +13,5 @@ class UserListSerializer(BaseModelSerializer):
 
 
 class ListUsersView(ListAPIView):
-    queryset = User.objects.all()
+    queryset = User.objects.only("id", "username", "email", "phone_number", "role").order_by("-id")
     serializer_class = UserListSerializer

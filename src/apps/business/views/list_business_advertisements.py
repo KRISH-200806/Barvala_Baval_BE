@@ -46,9 +46,28 @@ class ListBusinessAdvertisementsView(APIView):
                     http_code=400,
                 )
 
-        advertisements = Business.objects.select_related(
-            "member", "member__area", "member_guj", "member_guj__area", "business_type", "business_sub_category"
-        ).filter(is_deleted=False, approval_status=Business.ApprovalStatus.APPROVED)
+        advertisements = (
+            Business.objects.select_related(
+                "member", "member__area", "member_guj", "member_guj__area", "business_type", "business_sub_category"
+            )
+            .only(
+                "id",
+                "business_name",
+                "business_address",
+                "phone_number",
+                "whatsapp_number",
+                "business_banner",
+                "business_type__name",
+                "business_sub_category__name",
+                "member__name",
+                "member__mobile_number",
+                "member__profile_image",
+                "member__area__name",
+                "member_guj__name",
+                "member_guj__area__name",
+            )
+            .filter(is_deleted=False, approval_status=Business.ApprovalStatus.APPROVED)
+        )
 
         if category_id:
             advertisements = advertisements.filter(business_type__id=category_id)

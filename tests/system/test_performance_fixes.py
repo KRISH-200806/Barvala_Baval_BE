@@ -123,6 +123,34 @@ def test_static_endpoints_return_cache_headers_and_304():
 
 
 @pytest.mark.django_db
+def test_business_categories_immediately_reflect_new_rows():
+    client = APIClient()
+    cat_url = reverse("business:list-main-categories")
+
+    empty_resp = client.get(cat_url)
+    assert empty_resp.status_code == status.HTTP_200_OK
+    assert empty_resp.data["data"] == []
+    assert empty_resp["Cache-Control"] == "no-cache"
+
+    cat = MainCategory.objects.create(name="Services")
+    after_cat = client.get(cat_url)
+    assert after_cat.status_code == status.HTTP_200_OK
+    assert after_cat.data["data"] == [{"id": str(cat.id), "name": "Services"}]
+    assert client.get(cat_url, HTTP_IF_NONE_MATCH=after_cat["ETag"]).status_code == status.HTTP_304_NOT_MODIFIED
+
+    sub_url = reverse("business:list-sub-categories", kwargs={"id": str(cat.id)})
+    empty_sub = client.get(sub_url)
+    assert empty_sub.status_code == status.HTTP_200_OK
+    assert empty_sub.data["data"] == []
+    assert empty_sub["Cache-Control"] == "no-cache"
+
+    sub = SubCategory.objects.create(main_category=cat, name="Consulting")
+    after_sub = client.get(sub_url)
+    assert after_sub.status_code == status.HTTP_200_OK
+    assert after_sub.data["data"] == [{"id": str(sub.id), "name": "Consulting"}]
+
+
+@pytest.mark.django_db
 def test_auth_401_contract_and_refresh_token():
     district, sub_district, area = _make_geo()
     en, _ = _make_member(district, sub_district, area)

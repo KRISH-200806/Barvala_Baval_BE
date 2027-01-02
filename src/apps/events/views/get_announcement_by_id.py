@@ -1,3 +1,4 @@
+from bson import ObjectId
 from rest_framework.views import APIView
 
 from apps.events.models import Announcements
@@ -12,6 +13,11 @@ class GetAnnouncementByIdView(APIView):
 
     def get(self, request, id):
         translations = get_translations(request)
+
+        if not ObjectId.is_valid(str(id)):
+            return api_response(
+                ok=False, message=translations.get("announcement_not_found", "Announcement not found"), http_code=400
+            )
 
         try:
             announcement = Announcements.objects.get(id=id, is_deleted=False)

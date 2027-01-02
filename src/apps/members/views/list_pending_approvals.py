@@ -21,6 +21,7 @@ class ListPendingApprovalsView(APIView):
         members = (
             model.objects.filter(is_approved=False, is_deleted=False)
             .select_related("area")
+            .only("id", "name", "father_name", "surname", "email", "mobile_number", "is_approved", "area__name")
             .order_by("-id")
         )
 
