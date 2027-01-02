@@ -22,6 +22,9 @@ class BusinessReport(models.Model):
 
     class Meta:
         unique_together = ("business", "reporter")
+        indexes = [
+            models.Index(fields=["status", "-created_at", "-id"], name="bizrep_status_created_idx"),
+        ]
 
     def __str__(self):
         return f"Report on {self.business.business_name} by {self.reporter}"

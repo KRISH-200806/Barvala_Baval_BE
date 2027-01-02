@@ -28,16 +28,29 @@ class ListUserResultsView(APIView):
         translations = get_translations(request)
         member_id = request.query_params.get("user_id")
 
+        base_qs = UserResult.objects.select_related("user", "snehmilan_year", "std").only(
+            "id",
+            "user_id",
+            "user__name",
+            "snehmilan_year_id",
+            "snehmilan_year__year",
+            "std_id",
+            "std__standard",
+            "name",
+            "file",
+            "created_at",
+        )
+
         if member_id:
             if not ObjectId.is_valid(str(member_id)):
                 return api_response(ok=False, message="Invalid user_id. Must be a valid ObjectId.", http_code=400)
-            result = UserResult.objects.filter(user=member_id).first()
+            result = base_qs.filter(user=member_id).first()
             if not result:
                 return api_response(
                     ok=False, message=translations.get("student_not_found", "Result not found"), http_code=404
                 )
             return api_response(ok=True, message="Result fetched", data=_serialize(request, result))
 
-        results = UserResult.objects.all().order_by("-id")
+        results = base_qs.order_by("-id")
         data = [_serialize(request, r) for r in results]
         return api_response(ok=True, message="Results fetched", data=data)

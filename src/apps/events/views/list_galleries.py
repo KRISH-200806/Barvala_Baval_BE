@@ -18,7 +18,7 @@ class ListGalleriesView(APIView):
                 "status": g.status,
                 "images": [get_full_media_url(img.image, request) for img in g.images.all()],
             }
-            for g in Gallery.objects.all()
+            for g in Gallery.objects.prefetch_related("images").all()
         ]
 
         return api_response(

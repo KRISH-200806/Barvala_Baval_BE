@@ -22,8 +22,24 @@ class GetMemberByIdView(APIView):
                 ok=False, message=translations.get("user_not_found", "User not found"), http_code=400
             )
 
-        gu_member = MemberGujarati.objects.filter(id=id, is_deleted=False).first()
-        en_member = MemberEnglish.objects.filter(id=id, is_deleted=False).first()
+        en_member = (
+            MemberEnglish.objects.select_related("area", "sub_district", "district")
+            .filter(id=id, is_deleted=False)
+            .first()
+        )
+        gu_member = None
+        if not en_member or language == "gu":
+            gu_member = (
+                MemberGujarati.objects.select_related("area", "sub_district", "district")
+                .filter(id=id, is_deleted=False)
+                .first()
+            )
+            if not gu_member and en_member and language == "gu":
+                gu_member = (
+                    MemberGujarati.objects.select_related("area", "sub_district", "district")
+                    .filter(member=en_member, is_deleted=False)
+                    .first()
+                )
 
         if not gu_member and not en_member:
             return api_response(
@@ -38,15 +54,14 @@ class GetMemberByIdView(APIView):
                 ok=False, message=translations.get("user_not_found", "User not found"), http_code=400
             )
 
-
         member = gu_member if (language == "gu" and gu_member) else en_member
 
         if language == "gu" and gu_member:
-            businesses = Business.objects.filter(
+            businesses = Business.objects.select_related("business_type", "business_sub_category").filter(
                 member_guj=gu_member, is_deleted=False, approval_status=Business.ApprovalStatus.APPROVED
             )
         elif en_member:
-            businesses = Business.objects.filter(
+            businesses = Business.objects.select_related("business_type", "business_sub_category").filter(
                 member=en_member, is_deleted=False, approval_status=Business.ApprovalStatus.APPROVED
             )
         else:

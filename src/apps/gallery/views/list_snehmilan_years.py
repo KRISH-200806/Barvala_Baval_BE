@@ -14,9 +14,9 @@ class ListSnehmilanYearsView(APIView):
             {
                 "id": year.id,
                 "year": year.year,
-                "images": [{"url": get_full_media_url(asset.url, request)} for asset in year.assets.all()[:6]],
+                "images": [{"url": get_full_media_url(asset.url, request)} for asset in list(year.assets.all())[:6]],
             }
-            for year in SnehmilanYear.objects.all()
+            for year in SnehmilanYear.objects.prefetch_related("assets").all()
         ]
 
         return api_response(

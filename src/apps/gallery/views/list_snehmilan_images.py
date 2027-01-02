@@ -16,22 +16,31 @@ class ListSnehmilanImagesView(APIView):
         translations = get_translations(request)
         year = request.query_params.get("year")
 
+        paginator = self.pagination_class()
         if year:
             year_obj = SnehmilanYear.objects.filter(year=year).first()
             if not year_obj:
                 return api_response(
                     ok=False, message=translations.get("year_not_found", "Year not found."), http_code=400
                 )
-            data = [{"url": get_full_media_url(asset.url, request)} for asset in year_obj.assets.all()]
+            qs = year_obj.assets.only("id", "url").order_by("-id")
+            paginated_assets = paginator.paginate_queryset(qs, request)
+            data = [
+                {"url": get_full_media_url(asset.url, request)}
+                for asset in (paginated_assets if paginated_assets is not None else [])
+            ]
         else:
-            data = [{"title": asset.year.year, "image": get_full_media_url(asset.url, request)} for asset in SnehmilanAsset.objects.all()]
+            qs = SnehmilanAsset.objects.select_related("year").only("id", "url", "year__year").order_by("-id")
+            paginated_assets = paginator.paginate_queryset(qs, request)
+            data = [
+                {"title": asset.year.year, "image": get_full_media_url(asset.url, request)}
+                for asset in (paginated_assets if paginated_assets is not None else [])
+            ]
 
-        paginator = self.pagination_class()
-        paginated_data = paginator.paginate_queryset(data, request)
         return paginator.get_paginated_response(
             {
                 "status": True,
                 "message": translations.get("image_fetched", "Image fetched successfully"),
-                "data": paginated_data,
+                "data": data,
             }
         )

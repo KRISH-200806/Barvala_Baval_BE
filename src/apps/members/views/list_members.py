@@ -74,25 +74,20 @@ class ListMembersView(APIView):
         business = (request.GET.get("business") or "").strip()
 
         model = MemberGujarati if language == "gu" else MemberEnglish
-        blocked_ids = BlockedMember.objects.filter(blocker=request.user).values_list("blocked_id", flat=True)
-        blocker_ids = BlockedMember.objects.filter(blocked=request.user).values_list("blocker_id", flat=True)
+        blocked_ids = list(BlockedMember.objects.filter(blocker=request.user).values_list("blocked_id", flat=True))
+        blocker_ids = list(BlockedMember.objects.filter(blocked=request.user).values_list("blocker_id", flat=True))
+        hidden_ids = list(set(blocked_ids) | set(blocker_ids))
 
-        if model == MemberGujarati:
-            members = (
-                model.objects.select_related("area", "district", "sub_district")
-                .only("id", "profile_image", "name", "father_name", "surname", "area__name", "district__name", "sub_district__name")
-                .filter(is_deleted=False, is_approved=True)
-                .exclude(member_id__in=blocked_ids)
-                .exclude(member_id__in=blocker_ids)
-            )
-        else:
-            members = (
-                model.objects.select_related("area", "district", "sub_district")
-                .only("id", "profile_image", "name", "father_name", "surname", "area__name", "district__name", "sub_district__name")
-                .filter(is_deleted=False, is_approved=True)
-                .exclude(id__in=blocked_ids)
-                .exclude(id__in=blocker_ids)
-            )
+        members = (
+            model.objects.select_related("area", "district", "sub_district")
+            .only("id", "profile_image", "name", "father_name", "surname", "area__name", "district__name", "sub_district__name")
+            .filter(is_deleted=False, is_approved=True)
+        )
+        if hidden_ids:
+            if model == MemberGujarati:
+                members = members.exclude(member_id__in=hidden_ids)
+            else:
+                members = members.exclude(id__in=hidden_ids)
 
         if village_param:
             if ObjectId.is_valid(str(village_param)):

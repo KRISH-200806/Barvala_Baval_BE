@@ -1,6 +1,6 @@
 from rest_framework.views import APIView
 
-from apps.gallery.models import PublicFolder, PublicImage
+from apps.gallery.models import PublicFolder
 from main.responses import api_response
 from main.translations import get_translations
 
@@ -9,7 +9,7 @@ class ListRecentPublicFoldersView(APIView):
     def get(self, request):
         translations = get_translations(request)
 
-        folders = PublicFolder.objects.all().order_by("-created_at")
+        folders = PublicFolder.objects.prefetch_related("publicimage_set").order_by("-created_at")
 
         data = [
             {
@@ -18,7 +18,7 @@ class ListRecentPublicFoldersView(APIView):
                 "created_at": folder.created_at,
                 "images": [
                     {"image_id": img.image_id, "name": img.name, "type": img.type, "image_url": img.image_url}
-                    for img in PublicImage.objects.filter(folder=folder)[:6]
+                    for img in list(folder.publicimage_set.all())[:6]
                 ],
             }
             for folder in folders

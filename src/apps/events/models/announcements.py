@@ -8,5 +8,10 @@ class Announcements(models.Model):
     show_result_button = models.BooleanField(default=False)
     is_deleted = models.BooleanField(default=False)
 
+    class Meta:
+        indexes = [
+            models.Index(fields=["is_deleted", "-id"], name="ann_del_id_idx"),
+        ]
+
     def __str__(self):
         return self.title
