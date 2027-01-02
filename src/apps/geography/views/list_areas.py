@@ -2,7 +2,7 @@ from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework.views import APIView
 
 from apps.geography.models import Area, SubDistrict
-from apps.geography.utils import resolve_geography
+from apps.geography.utils import get_allowed_village_name, resolve_geography
 from main.cache import cached_json_response
 from main.responses import api_response
 from main.translations import get_translations
@@ -33,12 +33,16 @@ class ListAreasView(APIView):
                     http_code=400,
                 )
 
+        allowed_village = get_allowed_village_name()
+        base_qs = (Area.objects.filter(sub_district=sub_district) if sub_district else Area.objects.all()).order_by("id")
+        if allowed_village:
+            base_qs = base_qs.filter(name__iexact=allowed_village)
+
         if not search:
             lang = getattr(request, "language", "en")
 
             def build():
-                qs = Area.objects.filter(sub_district=sub_district) if sub_district else Area.objects.all()
-                data = [{"id": str(a.pk), "village_name": a.name} for a in qs]
+                data = [{"id": str(a.pk), "village_name": a.name} for a in base_qs]
                 if not data:
                     return {"status": False, "message": translations.get("no_data_found", "No data found"), "data": []}
                 return {
@@ -48,12 +52,12 @@ class ListAreasView(APIView):
                 }
 
             cache_id = str(sub_district.pk) if sub_district else "all"
+            cache_scope = (allowed_village.lower().replace(" ", "_")) or "all"
             return cached_json_response(
-                request, cache_key=f"geo:areas:{cache_id}:{lang}", max_age=86400, builder=build
+                request, cache_key=f"geo:areas:{cache_id}:{cache_scope}:{lang}", max_age=86400, builder=build
             )
 
-        areas = Area.objects.filter(sub_district=sub_district) if sub_district else Area.objects.all()
-        areas = areas.filter(name__istartswith=search)
+        areas = base_qs.filter(name__istartswith=search)
 
         if not areas.exists():
             return api_response(ok=False, message=translations.get("no_data_found", "No data found"), data=[])

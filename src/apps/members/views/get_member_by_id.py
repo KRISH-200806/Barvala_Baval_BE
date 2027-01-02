@@ -6,7 +6,7 @@ from apps.business.models import Business
 from apps.members.authentication import MemberJWTAuthentication
 from apps.members.models import BlockedMember, MemberEnglish, MemberGujarati
 from main.responses import api_response
-from main.translations import get_translations
+from main.translations import get_request_language, get_translations
 from main.utils import get_full_media_url
 
 
@@ -15,7 +15,7 @@ class GetMemberByIdView(APIView):
 
     def get(self, request, id):
         translations = get_translations(request)
-        language = request.GET.get("language", "en")
+        language = get_request_language(request)
 
         if not ObjectId.is_valid(str(id)):
             return api_response(
@@ -28,16 +28,22 @@ class GetMemberByIdView(APIView):
             .first()
         )
         gu_member = None
-        if not en_member or language == "gu":
+        if en_member:
             gu_member = (
                 MemberGujarati.objects.select_related("area", "sub_district", "district")
+                .filter(member=en_member, is_deleted=False)
+                .first()
+            )
+        else:
+            gu_member = (
+                MemberGujarati.objects.select_related("area", "sub_district", "district", "member")
                 .filter(id=id, is_deleted=False)
                 .first()
             )
-            if not gu_member and en_member and language == "gu":
-                gu_member = (
-                    MemberGujarati.objects.select_related("area", "sub_district", "district")
-                    .filter(member=en_member, is_deleted=False)
+            if gu_member and gu_member.member_id:
+                en_member = (
+                    MemberEnglish.objects.select_related("area", "sub_district", "district")
+                    .filter(id=gu_member.member_id, is_deleted=False)
                     .first()
                 )
 
@@ -72,6 +78,9 @@ class GetMemberByIdView(APIView):
             if b.business_name and b.business_type and b.business_sub_category and b.phone_number and b.whatsapp_number
         ]
 
+        profile_img = member.profile_image or (en_member.profile_image if en_member else None)
+        village_name = member.area.name if member.area else ""
+
         business_data = [
             {
                 "business_id": b.id,
@@ -82,21 +91,25 @@ class GetMemberByIdView(APIView):
                 "phone": b.phone_number,
                 "whatsapp": b.whatsapp_number,
                 "banner": get_full_media_url(b.business_banner, request),
-                "profile": get_full_media_url(member.profile_image, request),
+                "profile": get_full_media_url(profile_img, request),
             }
             for b in valid_businesses
         ]
 
         member_data = {
             "id": member.id,
-            "profile_image": get_full_media_url(member.profile_image, request),
+            "profile_image": get_full_media_url(profile_img, request),
             "name": member.name,
             "father_name": member.father_name,
             "surname": member.surname,
+            "guj_name": gu_member.name if gu_member else "",
+            "guj_father_name": gu_member.father_name if gu_member else "",
+            "guj_surname": gu_member.surname if gu_member else "",
+            "guj_village": gu_member.area.name if (gu_member and gu_member.area) else village_name,
             "email": member.email,
             "blood_group": member.blood_group,
             "resident_address": member.resident_address,
-            "village": member.area.name if member.area else "",
+            "village": village_name,
             "sub_division": member.sub_district.name if member.sub_district else "",
             "district": member.district.name if member.district else "",
             "is_volunteer": member.is_volunteer,

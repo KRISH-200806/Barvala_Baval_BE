@@ -6,7 +6,7 @@ from rest_framework.views import APIView
 from apps.business.models import Business
 from main.pagination import DefaultPagination
 from main.responses import api_response
-from main.translations import get_translations
+from main.translations import get_request_language, get_translations
 from main.utils import get_full_media_url, get_thumbnail_url
 
 
@@ -25,7 +25,7 @@ class ListBusinessAdvertisementsView(APIView):
     )
     def get(self, request):
         translations = get_translations(request)
-        language = request.GET.get("language", "en")
+        language = get_request_language(request)
         category_id = request.GET.get("category_id") or request.GET.get("category") or request.GET.get("business")
         sub_category_id = request.GET.get("sub_category_id") or request.GET.get("sub_category")
         village_id = request.GET.get("village_id") or request.GET.get("village")
@@ -97,10 +97,7 @@ class ListBusinessAdvertisementsView(APIView):
             advertisements = advertisements.filter(Q(member__id=member_id))
 
         if name:
-            if language == "gu":
-                advertisements = advertisements.filter(Q(member_guj__name__icontains=name))
-            else:
-                advertisements = advertisements.filter(Q(member__name__icontains=name))
+            advertisements = advertisements.filter(Q(member__name__icontains=name) | Q(member_guj__name__icontains=name))
 
         advertisements = advertisements.order_by("-id")
 
@@ -110,7 +107,7 @@ class ListBusinessAdvertisementsView(APIView):
         paginated_data = [
             {
                 "id": ad.id,
-                "name": ad.member_guj.name if language == "gu" else ad.member.name,
+                "name": (ad.member_guj.name if (language == "gu" and ad.member_guj) else (ad.member.name if ad.member else "")),
                 "village": ad.member.area.name if ad.member and ad.member.area else "",
                 "user_mobile": ad.member.mobile_number if ad.member else "",
                 "profile": get_full_media_url(ad.member.profile_image if ad.member else None, request),

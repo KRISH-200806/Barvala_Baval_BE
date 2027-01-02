@@ -4,7 +4,7 @@ from apps.members.authentication import MemberJWTAuthentication
 from apps.members.models import MemberGujarati
 from apps.members.services.profile_completion import calculate_profile_completion
 from main.responses import api_response
-from main.translations import get_translations
+from main.translations import get_request_language, get_translations
 from main.utils import get_full_media_url
 
 
@@ -13,7 +13,7 @@ class GetProfileCompletionView(APIView):
 
     def get(self, request):
         translations = get_translations(request)
-        language = request.GET.get("language", "en")
+        language = get_request_language(request)
         en_member = request.user
 
         if language == "gu":

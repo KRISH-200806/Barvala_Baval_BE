@@ -1,4 +1,9 @@
 from bson import ObjectId
+from django.conf import settings
+
+
+def get_allowed_village_name() -> str:
+    return (getattr(settings, "ALLOWED_VILLAGE_NAME", "") or "").strip()
 
 
 def resolve_geography(model, raw_id, **scope):
@@ -6,6 +11,8 @@ def resolve_geography(model, raw_id, **scope):
     if raw_id is None:
         return None
     raw = str(raw_id).strip()
+    if not raw:
+        return None
     if ObjectId.is_valid(raw):
         return model.objects.filter(pk=raw, **scope).first()
     if raw.isdigit():

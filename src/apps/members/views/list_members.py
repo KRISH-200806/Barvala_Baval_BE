@@ -7,8 +7,56 @@ from apps.business.models import Business
 from apps.members.authentication import MemberJWTAuthentication
 from apps.members.models import BlockedMember, MemberEnglish, MemberGujarati
 from main.pagination import DefaultPagination
-from main.translations import get_translations
+from main.translations import get_request_language, get_translations
 from main.utils import get_full_media_url, get_thumbnail_url
+
+
+def _filter_by_member_text(members, *, model, query: str, include_location_and_email: bool = False):
+    """Filter member queryset across English and Gujarati name, father_name, surname, and phone fields."""
+    text_q = (
+        Q(name__icontains=query)
+        | Q(father_name__icontains=query)
+        | Q(surname__icontains=query)
+        | Q(mobile_number__icontains=query)
+    )
+    cross_q = text_q
+    if include_location_and_email:
+        text_q = text_q | (
+            Q(email__icontains=query)
+            | Q(area__name__icontains=query)
+            | Q(district__name__icontains=query)
+            | Q(sub_district__name__icontains=query)
+        )
+
+    if model == MemberEnglish:
+        matched_en_ids = list(
+            MemberGujarati.objects.filter(cross_q, is_deleted=False, is_approved=True).values_list(
+                "member_id", flat=True
+            )
+        )
+        return members.filter(text_q | Q(id__in=matched_en_ids)) if matched_en_ids else members.filter(text_q)
+
+    matched_en_ids = list(
+        MemberEnglish.objects.filter(cross_q, is_deleted=False, is_approved=True).values_list("id", flat=True)
+    )
+    return members.filter(text_q | Q(member_id__in=matched_en_ids)) if matched_en_ids else members.filter(text_q)
+
+
+def _filter_by_surname(members, *, model, surname: str):
+    """Filter member queryset by English or Gujarati surname."""
+    surname_q = Q(surname__icontains=surname)
+    if model == MemberEnglish:
+        matched_en_ids = list(
+            MemberGujarati.objects.filter(surname_q, is_deleted=False, is_approved=True).values_list(
+                "member_id", flat=True
+            )
+        )
+        return members.filter(surname_q | Q(id__in=matched_en_ids)) if matched_en_ids else members.filter(surname_q)
+
+    matched_en_ids = list(
+        MemberEnglish.objects.filter(surname_q, is_deleted=False, is_approved=True).values_list("id", flat=True)
+    )
+    return members.filter(surname_q | Q(member_id__in=matched_en_ids)) if matched_en_ids else members.filter(surname_q)
 
 
 def _filter_by_business(members, *, model, category: str, sub_category: str, business: str):
@@ -55,7 +103,8 @@ class ListMembersView(APIView):
             OpenApiParameter("sub_district_id", str, OpenApiParameter.QUERY, required=False, description="Sub-District ID"),
             OpenApiParameter("search", str, OpenApiParameter.QUERY, required=False, description="Search keyword"),
             OpenApiParameter("village", str, OpenApiParameter.QUERY, required=False, description="Village name or ID"),
-            OpenApiParameter("name", str, OpenApiParameter.QUERY, required=False, description="Member name"),
+            OpenApiParameter("name", str, OpenApiParameter.QUERY, required=False, description="Member name/father/surname/phone query"),
+            OpenApiParameter("surname", str, OpenApiParameter.QUERY, required=False, description="Member surname filter"),
             OpenApiParameter("category", str, OpenApiParameter.QUERY, required=False, description="Business category ID"),
             OpenApiParameter("sub_category", str, OpenApiParameter.QUERY, required=False, description="Business sub-category ID"),
             OpenApiParameter("business", str, OpenApiParameter.QUERY, required=False, description="Business sub-category or category ID"),
@@ -63,12 +112,13 @@ class ListMembersView(APIView):
     )
     def get(self, request):
         translations = get_translations(request)
-        language = request.GET.get("language", "en")
+        language = get_request_language(request)
         village_param = request.GET.get("village_id") or request.GET.get("village")
         district_param = request.GET.get("district_id") or request.GET.get("district")
         sub_district_param = request.GET.get("sub_district_id") or request.GET.get("sub_district")
-        search = request.GET.get("search")
-        name = request.GET.get("name")
+        search = (request.GET.get("search") or "").strip()
+        name = (request.GET.get("name") or "").strip()
+        surname = (request.GET.get("surname") or "").strip()
         category = (request.GET.get("category") or "").strip()
         sub_category = (request.GET.get("sub_category") or "").strip()
         business = (request.GET.get("business") or "").strip()
@@ -78,11 +128,28 @@ class ListMembersView(APIView):
         blocker_ids = list(BlockedMember.objects.filter(blocked=request.user).values_list("blocker_id", flat=True))
         hidden_ids = list(set(blocked_ids) | set(blocker_ids))
 
-        members = (
-            model.objects.select_related("area", "district", "sub_district")
-            .only("id", "profile_image", "name", "father_name", "surname", "area__name", "district__name", "sub_district__name")
-            .filter(is_deleted=False, is_approved=True)
-        )
+        base_only = [
+            "id",
+            "profile_image",
+            "name",
+            "father_name",
+            "surname",
+            "area__name",
+            "district__name",
+            "sub_district__name",
+        ]
+        if model == MemberGujarati:
+            members = (
+                model.objects.select_related("area", "district", "sub_district", "member")
+                .only(*base_only, "member_id", "member__profile_image")
+                .filter(is_deleted=False, is_approved=True)
+            )
+        else:
+            members = (
+                model.objects.select_related("area", "district", "sub_district")
+                .only(*base_only)
+                .filter(is_deleted=False, is_approved=True)
+            )
         if hidden_ids:
             if model == MemberGujarati:
                 members = members.exclude(member_id__in=hidden_ids)
@@ -108,20 +175,13 @@ class ListMembersView(APIView):
                 members = members.filter(sub_district__name__icontains=sub_district_param)
 
         if search:
-            search_query = (
-                Q(name__icontains=search)
-                | Q(father_name__icontains=search)
-                | Q(surname__icontains=search)
-                | Q(mobile_number__icontains=search)
-                | Q(email__icontains=search)
-                | Q(area__name__icontains=search)
-                | Q(district__name__icontains=search)
-                | Q(sub_district__name__icontains=search)
-            )
-            members = members.filter(search_query)
+            members = _filter_by_member_text(members, model=model, query=search, include_location_and_email=True)
 
         if name:
-            members = members.filter(name__icontains=name)
+            members = _filter_by_member_text(members, model=model, query=name)
+
+        if surname:
+            members = _filter_by_surname(members, model=model, surname=surname)
 
         members = _filter_by_business(
             members,
@@ -134,20 +194,41 @@ class ListMembersView(APIView):
         members = members.order_by("-id")
 
         paginator = self.pagination_class()
-        paginated_members = paginator.paginate_queryset(members, request)
+        paginated_members = paginator.paginate_queryset(members, request) or []
 
-        data = [
-            {
-                "id": m.id,
-                "profile_image": get_full_media_url(m.profile_image, request),
-                "profile_image_thumb": get_thumbnail_url(m.profile_image, (128, 128), request),
-                "name": " ".join(part for part in (m.name, m.father_name, m.surname) if part),
-                "village": m.area.name if m.area else "",
-                "sub_division": m.sub_district.name if m.sub_district else "",
-                "district": m.district.name if m.district else "",
+        gu_by_en_id = {}
+        if model == MemberEnglish and paginated_members:
+            gu_by_en_id = {
+                g.member_id: g
+                for g in MemberGujarati.objects.select_related("area")
+                .only("id", "member_id", "name", "father_name", "surname", "profile_image", "area__name")
+                .filter(member_id__in=[m.id for m in paginated_members], is_deleted=False)
             }
-            for m in (paginated_members if paginated_members is not None else [])
-        ]
+
+        data = []
+        for m in paginated_members:
+            gu = m if model == MemberGujarati else gu_by_en_id.get(m.id)
+            img = m.profile_image or (
+                m.member.profile_image if (model == MemberGujarati and m.member) else (gu.profile_image if gu else None)
+            )
+            village_name = m.area.name if m.area else ""
+            data.append(
+                {
+                    "id": m.id,
+                    "profile_image": get_full_media_url(img, request),
+                    "profile_image_thumb": get_thumbnail_url(img, (128, 128), request),
+                    "name": " ".join(part for part in (m.name, m.father_name, m.surname) if part),
+                    "father_name": m.father_name,
+                    "surname": m.surname,
+                    "guj_name": gu.name if gu else "",
+                    "guj_father_name": gu.father_name if gu else "",
+                    "guj_surname": gu.surname if gu else "",
+                    "guj_village": gu.area.name if (gu and gu.area) else village_name,
+                    "village": village_name,
+                    "sub_division": m.sub_district.name if m.sub_district else "",
+                    "district": m.district.name if m.district else "",
+                }
+            )
 
         return paginator.get_paginated_response(
             {
